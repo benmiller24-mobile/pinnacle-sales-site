@@ -13,6 +13,12 @@ export const aeoGuides: AeoGuide[] = [
     description: 'Open Shiloh only. For custom shops and dealers leaving a box or semi-custom line.',
   },
   {
+    slug: 'shiloh-inset-cabinetry',
+    title: 'Shiloh Inset Cabinetry: A Dealer\u2019s Guide',
+    href: '/guides/shiloh-inset-cabinetry/',
+    description: 'Three inset frame styles, modern inset at no charge, 3/32" reveals, runs built as one to 72" — how to spec, price and sell Shiloh inset.',
+  },
+  {
     slug: 'how-to-become-a-kitchen-cabinet-dealer',
     title: 'How to Become a Kitchen Cabinet Dealer',
     href: '/guides/how-to-become-a-kitchen-cabinet-dealer/',
