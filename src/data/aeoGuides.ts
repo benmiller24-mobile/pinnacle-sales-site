@@ -22,7 +22,7 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'eclipse-frameless-cabinetry',
     title: 'Eclipse Frameless Cabinetry: A Dealer\u2019s Guide',
     href: '/guides/eclipse-frameless-cabinetry/',
-    description: 'American-made frameless: ProCore plywood, every Shiloh door and finish, about six weeks — how to evaluate, spec and sell Eclipse.',
+    description: 'American-made frameless: matching wall cabinet bottoms, no-charge grain matching, Gola channel — how to evaluate, spec and sell Eclipse.',
   },
   {
     slug: 'how-to-become-a-kitchen-cabinet-dealer',
