@@ -19,6 +19,12 @@ export const aeoGuides: AeoGuide[] = [
     description: 'Three inset frame styles, modern inset at no charge, 3/32" reveals, runs built as one to 72" — how to spec, price and sell Shiloh inset.',
   },
   {
+    slug: 'eclipse-frameless-cabinetry',
+    title: 'Eclipse Frameless Cabinetry: A Dealer\u2019s Guide',
+    href: '/guides/eclipse-frameless-cabinetry/',
+    description: 'American-made frameless: matching wall cabinet bottoms, no-charge grain matching, Gola channel — how to evaluate, spec and sell Eclipse.',
+  },
+  {
     slug: 'how-to-become-a-kitchen-cabinet-dealer',
     title: 'How to Become a Kitchen Cabinet Dealer',
     href: '/guides/how-to-become-a-kitchen-cabinet-dealer/',
