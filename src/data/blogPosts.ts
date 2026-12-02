@@ -21,7 +21,7 @@ export const blogPosts = [
   {
     slug: 'eclipse-painted-procore-plywood',
     title: "Eclipse Now Offers Painted Finishes on ProCore Plywood",
-    excerpt: "Painted Eclipse orders with a Maple or White interior now get painted ProCore plywood finished ends, wall tops, bottoms, and utility tops — the same upgrade stain got earlier this year. Plywood upcharge stays 10%; applicable orders have already transitioned.",
+    excerpt: "Painted Eclipse orders with a Maple or White interior now get painted ProCore plywood finished ends, wall bottoms, and utility tops — the same upgrade stain got earlier this year. Plywood upcharge stays 10%; applicable orders have already transitioned.",
     author: 'Ben Miller',
     date: '2026-09-15',
     category: 'Product Updates',
@@ -176,7 +176,7 @@ export const blogPosts = [
   {
     slug: 'eclipse-procore-veneer-finished-ends',
     title: 'Eclipse Brings Back Veneered Finished Ends — Now Standard on ProCore Plywood Stain Orders',
-    excerpt: "W.W. Wood now builds veneered ProCore plywood on every applicable Eclipse plywood stain order: veneered finished ends, wall tops, bottoms, and utility tops, in 12 species. Plywood upcharge stays at 10%. Paint on ProCore followed in September 2026; acrylics, HPLs, PVs, and TFLs remain Partial Plywood.",
+    excerpt: "W.W. Wood now builds veneered ProCore plywood on every applicable Eclipse plywood stain order: veneered finished ends, wall bottoms, and utility tops, in 12 species. Plywood upcharge stays at 10%. Paint on ProCore followed in September 2026; acrylics, HPLs, PVs, and TFLs remain Partial Plywood.",
     author: 'Ben Miller',
     date: '2026-05-27',
     category: 'Product Updates',
