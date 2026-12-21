@@ -1,0 +1,69 @@
+---
+// The six videos to watch before a first order.
+import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
+import { firstOrderVideos, SHOW_IN_PRODUCTION } from '../../data/dealerHub/videos';
+import { stepById, stepHref } from '../../data/dealerHub/steps';
+import { playerHtml, durationLabel } from '../../lib/dealerHub';
+
+const path = firstOrderVideos.filter((v) => v.status === 'live' || SHOW_IN_PRODUCTION);
+const liveIds = path.filter((v) => v.status === 'live').map((v) => v.id);
+---
+
+<DealerHubLayout title="Before your first order" description="Six short videos to watch before you send your first order.">
+  <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › Start here</p>
+  <h1>Before your first order</h1>
+  <p class="page-subtitle">Six short videos on the mistakes that cost the most. Watch them before your first order goes to the factory, then send that order to us for a check.</p>
+
+  <p class="path-progress" id="path-progress" data-ids={liveIds.join(',')} aria-live="polite">
+    {liveIds.length === 0 ? 'These videos are in production. Your rep will walk you through each one before your first order.' : ''}
+  </p>
+
+  <ol class="path-list">
+    {path.map((v, i) => {
+      const step = stepById(v.step);
+      return (
+        <li data-path-video={v.status === 'live' ? v.id : undefined}>
+          <span class="n">{i + 1}</span>
+          <div>
+            <h3>{v.title}</h3>
+            <p>{v.description}</p>
+            {v.status === 'live' ? (
+              <Fragment set:html={playerHtml(v, { id: `video-${v.id}` })} />
+            ) : (
+              <p class="hub-eyebrow">{v.status === 'in-review' ? 'In review' : 'In production'} · {durationLabel(v)}</p>
+            )}
+            <p style="margin-top:.6rem !important;font-size:.82rem;">
+              Step {step.number}: <a href={stepHref(step.id)}>{step.title}</a>
+            </p>
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+
+  <div class="hub-callout">
+    <h2>Ready to send your first order?</h2>
+    <p>Send it to us first. We review your first few orders with you before they go to the factory.</p>
+    <a class="hub-button" href="/dealer-hub/submit/?type=order-check">Request an order check</a>
+  </div>
+
+  <script is:inline slot="scripts">
+    (function () {
+      var progress = document.getElementById('path-progress');
+      var ids = (progress.getAttribute('data-ids') || '').split(',').filter(Boolean);
+      if (!ids.length) return;
+      function paint(watched) {
+        var done = 0;
+        ids.forEach(function (id) {
+          var item = document.querySelector('[data-path-video="' + id + '"]');
+          var seen = Boolean(watched[id]);
+          if (item) item.classList.toggle('done', seen);
+          if (seen) done++;
+        });
+        progress.textContent = done + ' of ' + ids.length + ' watched on this device.';
+      }
+      document.addEventListener('hub:watched', function (event) { paint(event.detail || {}); });
+      paint(window.pinnacleHubWatched ? window.pinnacleHubWatched() : {});
+    })();
+  </script>
+</DealerHubLayout>

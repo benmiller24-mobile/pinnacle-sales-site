@@ -1,0 +1,95 @@
+---
+import DealerHubLayout from '../../../layouts/DealerHubLayout.astro';
+import VideoCard from '../../../components/hub/VideoCard.astro';
+import UpcomingList from '../../../components/hub/UpcomingList.astro';
+import { liveVideos, upcomingVideos, categoryLabels, type HubVideo } from '../../../data/dealerHub/videos';
+import { stepById } from '../../../data/dealerHub/steps';
+
+// Library order: follow the order, step by step, first-order videos first within a step.
+const byStep = (a: HubVideo, b: HubVideo) =>
+  stepById(a.step).number - stepById(b.step).number ||
+  Number(Boolean(b.firstOrder)) - Number(Boolean(a.firstOrder)) ||
+  (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999);
+
+const live = [...liveVideos].sort(byStep);
+const upcoming = [...upcomingVideos].sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filter((c) =>
+  [...live, ...upcoming].some((v) => v.category === c),
+);
+---
+
+<DealerHubLayout title="Video Library" description="Every Pinnacle Sales dealer training video, searchable by topic and chapter.">
+  <h1>Video Library</h1>
+  <p class="page-subtitle">Find a little help with the task in front of you. Watch a chapter, then try it on your own project.</p>
+
+  <aside class="library-note">
+    <strong>Keep the latest spec book handy.</strong>
+    <p>Some forms, software screens, prices and timing have changed since the older videos were recorded. Use the current factory information for your job. If something does not line up, we are happy to help you find the answer.</p>
+  </aside>
+
+  <div class="vl-controls">
+    <div class="vl-tabs" aria-label="Filter videos">
+      <button type="button" class="vl-tab active" data-cat="all" aria-pressed="true">All videos</button>
+      {categories.map((c) => (
+        <button type="button" class="vl-tab" data-cat={c} aria-pressed="false">{categoryLabels[c]}</button>
+      ))}
+    </div>
+    <label class="vl-search-label">Search videos and chapters
+      <input id="vl-search" type="search" placeholder="Try GOLA, cutout, acknowledgment…" />
+    </label>
+  </div>
+
+  <p id="vl-count" aria-live="polite">{live.length} videos</p>
+  <div class="video-grid" id="vl-grid">
+    {live.map((v) => <VideoCard video={v} level="h2" showStep={true} cta={stepById(v.step).cta} />)}
+  </div>
+  <p id="vl-empty" hidden>No videos match your search. Clear the search or select another category.</p>
+
+  {upcoming.length > 0 && (
+    <section id="vl-upcoming">
+      <h2 class="hub-section">In production</h2>
+      <p class="hub-section-note">{upcoming.length} more videos are being made. Your rep can walk you through any of these today.</p>
+      <UpcomingList videos={upcoming} />
+    </section>
+  )}
+
+  <script is:inline slot="scripts">
+    (function () {
+      var active = 'all';
+      var input = document.getElementById('vl-search');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#vl-grid .video-card'));
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#vl-upcoming .upcoming-list li'));
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.vl-tab'));
+      function matches(el, q) {
+        return (active === 'all' || el.dataset.cat === active) && (!q || el.dataset.search.indexOf(q) !== -1);
+      }
+      function update() {
+        var q = input.value.trim().toLowerCase();
+        var count = 0;
+        cards.forEach(function (card) {
+          var show = matches(card, q);
+          card.hidden = !show;
+          if (show) count++;
+          else { var v = card.querySelector('video'); if (v) v.pause(); }
+        });
+        var upcoming = 0;
+        rows.forEach(function (row) { var show = matches(row, q); row.hidden = !show; if (show) upcoming++; });
+        var section = document.getElementById('vl-upcoming');
+        if (section) section.hidden = upcoming === 0;
+        document.getElementById('vl-count').textContent = count + ' of ' + cards.length + ' videos';
+        document.getElementById('vl-empty').hidden = count > 0 || upcoming > 0;
+      }
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          active = tab.dataset.cat;
+          tabs.forEach(function (other) {
+            other.classList.toggle('active', other === tab);
+            other.setAttribute('aria-pressed', String(other === tab));
+          });
+          update();
+        });
+      });
+      input.addEventListener('input', update);
+    })();
+  </script>
+</DealerHubLayout>

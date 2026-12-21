@@ -1,0 +1,44 @@
+---
+// Each finished video has its own address, so a rep can answer a question with one link.
+import DealerHubLayout from '../../../layouts/DealerHubLayout.astro';
+import VideoCard from '../../../components/hub/VideoCard.astro';
+import { liveVideos, videosForStep, videoHref } from '../../../data/dealerHub/videos';
+import { stepById, stepHref } from '../../../data/dealerHub/steps';
+import { durationLabel } from '../../../lib/dealerHub';
+
+export function getStaticPaths() {
+  return liveVideos.map((video) => ({ params: { id: video.id }, props: { video } }));
+}
+const { video } = Astro.props;
+const step = stepById(video.step);
+const related = videosForStep(video.step).filter((v) => v.status === 'live' && v.id !== video.id).slice(0, 6);
+---
+
+<DealerHubLayout title={video.title} description={video.description} activeHref="/dealer-hub/videos/">
+  <p class="hub-crumbs">
+    <a href="/dealer-hub/dashboard/">Dealer Hub</a> › <a href="/dealer-hub/videos/">Video Library</a>
+  </p>
+  <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number}: ${step.title}` : step.title}</p>
+  <h1>{video.title}</h1>
+
+  <div style="max-width: 860px;">
+    <VideoCard video={video} level="h2" linkTitle={false} cta={step.cta} />
+  </div>
+
+  <p style="margin-top: 1.5rem;">
+    <a class="hub-button" href={step.cta.href}>{step.cta.label}</a>
+    {' '}
+    <a class="hub-button secondary" href={stepHref(step.id)}>All of {step.number > 0 ? `step ${step.number}` : '“Start here”'}</a>
+  </p>
+
+  {related.length > 0 && (
+    <>
+      <h2 class="hub-section">More for this step</h2>
+      <ul class="link-list">
+        {related.map((v) => (
+          <li><a href={videoHref(v)}>{v.title}<span>{durationLabel(v)}</span></a></li>
+        ))}
+      </ul>
+    </>
+  )}
+</DealerHubLayout>

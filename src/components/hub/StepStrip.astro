@@ -1,0 +1,18 @@
+---
+import { orderSteps, stepHref, type StepId } from '../../data/dealerHub/steps';
+export interface Props {
+  current?: StepId;
+}
+const { current } = Astro.props;
+---
+
+<ol class="step-strip" aria-label="The order, step by step">
+  {orderSteps.map((s) => (
+    <li>
+      <a href={stepHref(s.id)} aria-current={current === s.id ? 'step' : undefined}>
+        <span class="n">{s.number}</span>
+        {s.short}
+      </a>
+    </li>
+  ))}
+</ol>

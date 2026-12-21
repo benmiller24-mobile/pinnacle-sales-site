@@ -1,0 +1,83 @@
+---
+// One video, rendered the same way everywhere: player, length, description,
+// chapters, "apply this lesson" and transcript.
+import type { HubVideo } from '../../data/dealerHub/videos';
+import { categoryLabels, videoHref, formatDuration } from '../../data/dealerHub/videos';
+import { stepById } from '../../data/dealerHub/steps';
+import { readCues, playerHtml, durationLabel } from '../../lib/dealerHub';
+
+export interface Props {
+  video: HubVideo;
+  /** Heading level for the title. */
+  level?: 'h2' | 'h3';
+  /** Link the title to the video's own page. */
+  linkTitle?: boolean;
+  /** Show which step the video belongs to (used in the library). */
+  showStep?: boolean;
+  cta?: { label: string; href: string };
+}
+
+const { video, level = 'h3', linkTitle = true, showStep = false, cta } = Astro.props;
+const Title = level;
+const playerId = `video-${video.id}`;
+const cues = readCues(video.captions);
+const step = stepById(video.step);
+const search = [video.title, video.description, video.apply ?? '', categoryLabels[video.category], step.title, ...(video.chapters ?? []).map((c) => c.label)]
+  .join(' ')
+  .toLowerCase();
+---
+
+<article class="video-card" id={video.id} data-cat={video.category} data-search={search}>
+  <Fragment set:html={playerHtml(video, { id: playerId })} />
+  <div class="video-info">
+    <p class="video-meta">
+      <span>{categoryLabels[video.category]}</span>
+      <span>· {durationLabel(video)}</span>
+      {showStep && step.number > 0 && <span>· Step {step.number}</span>}
+      {video.firstOrder && <span class="badge">First order</span>}
+      <span class="watched" data-watched-for={video.id} hidden>✓ Watched</span>
+    </p>
+    <Title>{linkTitle ? <a href={videoHref(video)}>{video.title}</a> : video.title}</Title>
+    <p>{video.description}</p>
+
+    {video.chapters && video.chapters.length > 0 && (
+      <details>
+        <summary>Jump to a chapter</summary>
+        <ol class="chapters">
+          {video.chapters.map((c) => (
+            <li>
+              <button type="button" class="chapter-link" data-video={playerId} data-seek={c.t}>
+                {formatDuration(c.t)} — {c.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
+
+    {(video.apply || cta) && (
+      <details>
+        <summary>Apply this lesson</summary>
+        {video.apply && <p>{video.apply}</p>}
+        {cta && <a href={cta.href}>{cta.label}</a>}
+      </details>
+    )}
+
+    {cues.length > 0 && (
+      <details>
+        <summary>Read transcript</summary>
+        {video.transcriptNote && <p class="transcript-note">{video.transcriptNote}</p>}
+        <div class="transcript">
+          {cues.map((cue) => (
+            <p>
+              <button type="button" class="chapter-link" data-video={playerId} data-seek={cue.t} aria-label={`Play from ${formatDuration(cue.t)}`}>
+                {formatDuration(cue.t)}
+              </button>{' '}
+              {cue.text}
+            </p>
+          ))}
+        </div>
+      </details>
+    )}
+  </div>
+</article>

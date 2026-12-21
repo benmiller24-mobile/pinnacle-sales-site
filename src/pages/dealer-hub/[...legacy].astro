@@ -1,0 +1,19 @@
+---
+// Older hub pages, wrapped in the current layout. See src/lib/dealerHub.ts.
+import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
+import { legacyPages } from '../../lib/dealerHub';
+
+export function getStaticPaths() {
+  return legacyPages().map((page) => ({ params: { legacy: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+
+<DealerHubLayout title={page.title} description={page.description || undefined}>
+  <Fragment slot="head">
+    {page.stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+    {page.styles.map((css) => <style is:inline set:html={css}></style>)}
+  </Fragment>
+  <Fragment set:html={page.main} />
+  <Fragment slot="scripts" set:html={page.scripts} />
+</DealerHubLayout>

@@ -1,0 +1,10 @@
+---
+import StepPage from '../../../components/hub/StepPage.astro';
+import { orderSteps } from '../../../data/dealerHub/steps';
+
+export function getStaticPaths() {
+  return orderSteps.map((step) => ({ params: { step: step.id }, props: { step } }));
+}
+const { step } = Astro.props;
+---
+<StepPage step={step} />

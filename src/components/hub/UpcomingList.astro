@@ -1,0 +1,21 @@
+---
+// Videos that are scripted or in review but not yet published.
+import type { HubVideo } from '../../data/dealerHub/videos';
+import { categoryLabels } from '../../data/dealerHub/videos';
+import { durationLabel } from '../../lib/dealerHub';
+
+export interface Props {
+  videos: HubVideo[];
+}
+const { videos } = Astro.props;
+---
+
+<ul class="upcoming-list">
+  {videos.map((v) => (
+    <li data-cat={v.category} data-search={`${v.title} ${v.description} ${categoryLabels[v.category]}`.toLowerCase()}>
+      <strong>{v.title}</strong>
+      <span class="state">{v.status === 'in-review' ? 'In review' : 'In production'} · {durationLabel(v)}</span>
+      <span class="desc">{v.description}</span>
+    </li>
+  ))}
+</ul>

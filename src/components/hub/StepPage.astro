@@ -1,0 +1,93 @@
+---
+// One page per step: what happens here, the videos, the forms, deeper reference, one button.
+import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
+import StepStrip from './StepStrip.astro';
+import VideoCard from './VideoCard.astro';
+import UpcomingList from './UpcomingList.astro';
+import { orderSteps, stepHref, type Step } from '../../data/dealerHub/steps';
+import { videosForStep } from '../../data/dealerHub/videos';
+
+export interface Props {
+  step: Step;
+}
+const { step } = Astro.props;
+
+const all = videosForStep(step.id);
+const ready = all
+  .filter((v) => v.status === 'live')
+  .sort((a, b) => Number(Boolean(b.firstOrder)) - Number(Boolean(a.firstOrder)) || (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+const upcoming = all.filter((v) => v.status !== 'live').sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+
+const index = orderSteps.findIndex((s) => s.id === step.id);
+const previous = index > 0 ? orderSteps[index - 1] : undefined;
+const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1] : step.number === 0 ? orderSteps[0] : undefined;
+---
+
+<DealerHubLayout title={step.title} description={step.summary}>
+  <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › {step.number > 0 ? 'Your order, step by step' : 'Start here'}</p>
+  <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number} of ${orderSteps.length}` : 'Start here'}</p>
+  <h1>{step.title}</h1>
+  <p class="page-subtitle">{step.intro}</p>
+
+  {step.number > 0 && <StepStrip current={step.id} />}
+
+  {step.number === 0 && (
+    <div class="hub-callout">
+      <h2>Before your first order</h2>
+      <p>Six short videos cover the mistakes that cost the most. Watch them before you send your first order.</p>
+      <a class="hub-button" href="/dealer-hub/first-order/">Open the six videos</a>
+    </div>
+  )}
+
+  {ready.length > 0 && (
+    <>
+      <h2 class="hub-section">Watch</h2>
+      <p class="hub-section-note">{ready.length} {ready.length === 1 ? 'video' : 'videos'} for this step.</p>
+      <div class="video-grid">
+        {ready.map((v) => <VideoCard video={v} cta={step.cta} />)}
+      </div>
+    </>
+  )}
+
+  {upcoming.length > 0 && (
+    <>
+      <h2 class="hub-section">Coming to this step</h2>
+      <p class="hub-section-note">These videos are being made now. Until they are here, your rep can walk you through any of them.</p>
+      <UpcomingList videos={upcoming} />
+    </>
+  )}
+
+  {step.forms.length > 0 && (
+    <>
+      <h2 class="hub-section">Forms for this step</h2>
+      <ul class="link-list">
+        {step.forms.map((f) => (
+          <li><a href={f.href}>{f.label}{f.note && <span>{f.note}</span>}</a></li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  {step.reference.length > 0 && (
+    <>
+      <h2 class="hub-section">Go deeper</h2>
+      <ul class="link-list">
+        {step.reference.map((r) => (
+          <li><a href={r.href}>{r.label}{r.note && <span>{r.note}</span>}</a></li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <div class="hub-callout">
+    <h2>Want a second set of eyes?</h2>
+    <p>Send it to us and we will look at it with you.</p>
+    <a class="hub-button" href={step.cta.href}>{step.cta.label}</a>
+  </div>
+
+  <p>
+    {previous && <a class="hub-button secondary" href={stepHref(previous.id)}>← {previous.number}. {previous.short}</a>}
+    {' '}
+    {next && <a class="hub-button secondary" href={stepHref(next.id)}>{next.number}. {next.short} →</a>}
+  </p>
+</DealerHubLayout>

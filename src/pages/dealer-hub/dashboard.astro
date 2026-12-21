@@ -1,0 +1,83 @@
+---
+import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
+import { orderSteps, stepHref } from '../../data/dealerHub/steps';
+import { videosForStep, liveVideos } from '../../data/dealerHub/videos';
+import { generalSupport, factorySupport } from '../../data/dealerHub/team';
+
+const countFor = (id: (typeof orderSteps)[number]['id']) => {
+  const live = videosForStep(id).filter((v) => v.status === 'live').length;
+  return live === 0 ? 'Videos coming' : `${live} ${live === 1 ? 'video' : 'videos'}`;
+};
+
+const lookItUp = [
+  { href: '/dealer-hub/videos/', title: 'Video Library', text: `All ${liveVideos.length} videos, searchable by topic and chapter.` },
+  { href: '/dealer-hub/downloads/', title: 'Forms & Downloads', text: 'Order forms, sample forms, warranty forms and appliance cutout sheets.' },
+  { href: '/dealer-hub/product-deep-dives/', title: 'Product Deep Dives', text: 'Shiloh, Eclipse, Aspect and Nevara: construction, finishes and door styles.' },
+  { href: '/dealer-hub/finishes/', title: 'Finish Gallery', text: 'Installed kitchens by brand, door style, species and finish.' },
+  { href: '/dealer-hub/order-samples/', title: 'Order Samples', text: 'Find the right sample form for your request.' },
+  { href: '/dealer-hub/faq/', title: 'FAQ', text: 'Quick answers on ordering, lead times, claims, finishes and hardware.' },
+];
+const more = [
+  { href: '/dealer-hub/marketing/', title: 'Marketing Kit', text: 'Logos, photography, social content and print materials.' },
+  { href: '/dealer-hub/showroom/', title: 'Showroom Standards', text: 'Displays, merchandisers and sample programs.' },
+  { href: '/dealer-hub/us-stone-group/', title: 'US Stone Group', text: 'Surfaces selling and ordering guide.' },
+  { href: '/dealer-hub/pronorm/', title: 'Pronorm German Kitchens', text: 'Selling and ordering guide.' },
+];
+---
+
+<DealerHubLayout title="Dealer Hub" activeHref="">
+  <h1>Dealer Hub</h1>
+  <p class="page-subtitle">Pick the step your order is on. Each one has the rule, the video, the form and a way to get help.</p>
+
+  <div class="hub-callout" id="welcome-banner">
+    <h2>New here, or sending your first order?</h2>
+    <p>Start with your Activation Plan, and watch the six ordering videos before your first order goes to the factory. We work alongside you through your first three complete kitchens.</p>
+    <a class="hub-button" href="/dealer-hub/first-order/">Before your first order</a>
+    {' '}
+    <a class="hub-button secondary" href="/dealer-hub/start/">New to Pinnacle</a>
+  </div>
+
+  <h2 class="hub-section">Your order, step by step</h2>
+  <p class="hub-section-note">From the first conversation with your customer to the last part on site.</p>
+  <div class="step-cards">
+    {orderSteps.map((s) => (
+      <a class="step-card" href={stepHref(s.id)}>
+        <span class="n">{s.number}</span>
+        <h3>{s.title}</h3>
+        <p>{s.summary}</p>
+        <p class="count">{countFor(s.id)}</p>
+      </a>
+    ))}
+  </div>
+
+  <h2 class="hub-section">Look it up</h2>
+  <p class="hub-section-note">Reference you will come back to while quoting and ordering.</p>
+  <div class="card-grid">
+    {lookItUp.map((c) => (
+      <a class="hub-card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>
+    ))}
+  </div>
+
+  <h2 class="hub-section">Showroom and other lines</h2>
+  <div class="card-grid">
+    {more.map((c) => (
+      <a class="hub-card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>
+    ))}
+  </div>
+
+  <h2 class="hub-section">Get help</h2>
+  <div class="card-grid">
+    <a class="hub-card" href="/dealer-hub/submit/?type=order-check"><h3>Request an order check</h3><p>Send your finalized order for review before it goes to the factory.</p></a>
+    <a class="hub-card" href="/dealer-hub/submit/"><h3>Submit a Request</h3><p>Design review, training, a showroom visit, a surfaces quote or marketing assets.</p></a>
+    <a class="hub-card" href="/dealer-hub/support/"><h3>Support & Escalation</h3><p>Who to contact for design help, warranty, rush orders and order status.</p></a>
+  </div>
+
+  <div class="contact-row">
+    {[generalSupport, factorySupport].map((c) => (
+      <div class="support-card">
+        <h3>{c.label}</h3>
+        <p class="contact"><a href={`tel:${c.phone}`}>{c.phoneDisplay}</a> · <a href={`mailto:${c.email}`}>{c.email}</a></p>
+      </div>
+    ))}
+  </div>
+</DealerHubLayout>
