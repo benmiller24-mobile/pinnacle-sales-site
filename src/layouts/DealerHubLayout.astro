@@ -1,5 +1,4 @@
 ---
-import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SEOHead from '../components/SEOHead.astro';
 import { navGroups, activeHref } from '../data/dealerHub/nav';
@@ -33,36 +32,57 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
 </head>
 <body class="dh">
   <a href="#hub-main" class="hub-skip dh">Skip to main content</a>
-  <Header />
+
+  <!-- The hub has its own slim bar: a signed-in dealer does not need the public site menu. -->
+  <header class="hub-bar">
+    <a class="hub-bar-logo" href="/dealer-hub/dashboard/" aria-label="Dealer Hub home">
+      <img src="/images/pinnacle-sales-logo-white.webp" alt="Pinnacle Sales" width="150" height="42" />
+      <span>Dealer Hub</span>
+    </a>
+    <div class="hub-search" role="search">
+      <label class="hub-visually-hidden" for="hub-search-input">Search the dealer hub</label>
+      <input id="hub-search-input" type="search" placeholder="Search videos, forms and answers" autocomplete="off" aria-controls="hub-search-results" aria-expanded="false" />
+      <div id="hub-search-results" class="hub-search-results" role="listbox" hidden></div>
+    </div>
+    <div class="hub-bar-actions">
+      <span class="hub-bar-name" id="dealer-name-display"></span>
+      <button type="button" class="hub-bar-button" id="present-toggle" aria-pressed="false" title="Hide the menu and enlarge the text for screen sharing">Present</button>
+      <a class="hub-bar-link" href="/">Main site</a>
+      <button type="button" class="hub-bar-button" id="logout-btn">Sign out</button>
+      <button class="hub-nav-toggle dh" type="button" aria-expanded="false" aria-controls="hub-navigation">Menu</button>
+    </div>
+  </header>
 
   <!-- Only served to signed-in dealers; the script below reveals it once loaded. -->
   <div id="auth-gate" class="dh" style="display:none;">
     <div class="hub-layout dh">
       <aside class="hub-sidebar dh">
-        <div class="sidebar-header dh">
-          <a href="/dealer-hub/dashboard/" class="sidebar-badge dh">DEALER HUB</a>
-          <p class="sidebar-welcome dh" id="dealer-name-display"></p>
-        </div>
-        <button class="hub-nav-toggle dh" type="button" aria-expanded="false" aria-controls="hub-navigation">Browse hub</button>
         <nav class="sidebar-nav dh" id="hub-navigation" aria-label="Dealer hub">
-          {navGroups.map((group) => (
-            <div class="sidebar-group dh">
-              <p class="sidebar-group-heading dh">{group.heading}</p>
-              {group.items.map((item) => (
-                <a
-                  href={item.href}
-                  class:list={['sidebar-link', 'dh', { active: current === item.href }]}
-                  aria-current={current === item.href ? 'page' : undefined}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          ))}
+          <a href="/dealer-hub/dashboard/" class:list={['sidebar-link', 'dh', { active: Astro.url.pathname.startsWith('/dealer-hub/dashboard') }]}>Home</a>
+          {navGroups.map((group) => {
+            const inside = group.items.some((item) => item.href === current);
+            const links = group.items.map((item) => (
+              <a
+                href={item.href}
+                class:list={['sidebar-link', 'dh', { active: current === item.href }]}
+                aria-current={current === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ));
+            return group.collapsible ? (
+              <details class="sidebar-group dh sidebar-collapsible" open={inside}>
+                <summary class="sidebar-group-heading dh">{group.heading}</summary>
+                {links}
+              </details>
+            ) : (
+              <div class="sidebar-group dh">
+                <p class="sidebar-group-heading dh">{group.heading}</p>
+                {links}
+              </div>
+            );
+          })}
         </nav>
-        <div class="sidebar-footer dh">
-          <button id="logout-btn" class="sidebar-link logout-link dh">Sign Out</button>
-        </div>
       </aside>
       <main class="hub-main dh" id="hub-main">
         <slot />
@@ -86,7 +106,7 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       loading.style.display = 'none';
 
       var nameEl = document.getElementById('dealer-name-display');
-      function showName(name) { if (nameEl && name) nameEl.textContent = 'Welcome, ' + name; }
+      function showName(name) { if (nameEl && name) nameEl.textContent = name; }
       try { showName(sessionStorage.getItem('pinnacle_dealer_name')); } catch (e) {}
 
       var logoutBtn = document.getElementById('logout-btn');
@@ -175,6 +195,97 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       });
       paint();
       progress();
+
+      // Presentation view: hides the menu and enlarges the text for screen sharing.
+      var presentBtn = document.getElementById('present-toggle');
+      function setPresent(on) {
+        document.documentElement.classList.toggle('hub-present', on);
+        presentBtn.setAttribute('aria-pressed', String(on));
+        presentBtn.textContent = on ? 'Exit presentation' : 'Present';
+        try { sessionStorage.setItem('pinnacle_hub_present', on ? '1' : ''); } catch (e) {}
+      }
+      var presenting = false;
+      try { presenting = sessionStorage.getItem('pinnacle_hub_present') === '1'; } catch (e) {}
+      setPresent(presenting);
+      presentBtn.addEventListener('click', function () {
+        setPresent(!document.documentElement.classList.contains('hub-present'));
+      });
+
+      // Hub-wide search. The index is fetched the first time the box is used.
+      var searchInput = document.getElementById('hub-search-input');
+      var resultsEl = document.getElementById('hub-search-results');
+      var index = null, loading = null, activeResult = -1;
+      function loadIndex() {
+        if (index) return Promise.resolve(index);
+        loading = loading || fetch('/dealer-hub/search-index.json', { credentials: 'same-origin' })
+          .then(function (res) { return res.ok ? res.json() : []; })
+          .then(function (data) { index = data.map(function (e) { e.s = (e.t + ' ' + (e.d || '') + ' ' + (e.x || '')).toLowerCase(); e.tl = e.t.toLowerCase(); return e; }); return index; })
+          .catch(function () { index = []; return index; });
+        return loading;
+      }
+      function closeResults() {
+        resultsEl.hidden = true;
+        searchInput.setAttribute('aria-expanded', 'false');
+        activeResult = -1;
+      }
+      function render(query) {
+        var words = query.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!words.length) { closeResults(); return; }
+        var hits = index.map(function (e) {
+          var score = 0;
+          for (var i = 0; i < words.length; i++) {
+            if (e.s.indexOf(words[i]) === -1) return null;
+            score += e.tl.indexOf(words[i]) !== -1 ? 3 : 1;
+          }
+          if (e.k === 'Step') score += 1;
+          return { e: e, score: score };
+        }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 8);
+        resultsEl.textContent = '';
+        if (!hits.length) {
+          var none = document.createElement('p');
+          none.className = 'hub-search-none';
+          none.textContent = 'Nothing found. Try another word, or send us a request.';
+          resultsEl.appendChild(none);
+        }
+        hits.forEach(function (hit, i) {
+          var a = document.createElement('a');
+          a.href = hit.e.u; a.setAttribute('role', 'option'); a.id = 'hub-result-' + i;
+          if (hit.e.k === 'Form') { a.target = '_blank'; a.rel = 'noopener'; }
+          var kind = document.createElement('span'); kind.className = 'kind'; kind.textContent = hit.e.k;
+          var title = document.createElement('strong'); title.textContent = hit.e.t;
+          a.appendChild(kind); a.appendChild(title);
+          if (hit.e.d) { var d = document.createElement('span'); d.className = 'desc'; d.textContent = hit.e.d; a.appendChild(d); }
+          resultsEl.appendChild(a);
+        });
+        resultsEl.hidden = false;
+        searchInput.setAttribute('aria-expanded', 'true');
+        activeResult = -1;
+      }
+      searchInput.addEventListener('input', function () {
+        var q = searchInput.value;
+        loadIndex().then(function () { if (searchInput.value === q) render(q); });
+      });
+      searchInput.addEventListener('focus', function () { loadIndex(); if (searchInput.value.trim() && index) render(searchInput.value); });
+      searchInput.addEventListener('keydown', function (event) {
+        var options = resultsEl.querySelectorAll('a');
+        if (event.key === 'Escape') { closeResults(); return; }
+        if (!options.length || resultsEl.hidden) return;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          activeResult = (activeResult + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+          options.forEach(function (o, i) { o.classList.toggle('active', i === activeResult); });
+          searchInput.setAttribute('aria-activedescendant', options[activeResult].id);
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          (options[activeResult < 0 ? 0 : activeResult]).click();
+        }
+      });
+      document.addEventListener('click', function (event) {
+        if (!event.target.closest('.hub-search')) closeResults();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { event.preventDefault(); searchInput.focus(); }
+      });
     })();
   </script>
   <slot name="scripts" />

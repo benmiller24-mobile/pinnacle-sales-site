@@ -134,11 +134,124 @@ const fixLinks = (html: string) =>
 const SHELL_STYLESHEETS = ['activation.VOSMuuuA', 'become-a-shiloh-dealer'];
 const SHELL_SCRIPT_MARKERS = ['hub-nav-toggle', 'pinnacle_dealer_auth'];
 
+// The older pages set many labels at 10-12px. Lift anything under .8rem / 13px.
+const liftSmallText = (css: string) =>
+  css
+    .replace(/font-size:\s*(0?\.\d+)rem/g, (whole, n) => (Number(n) < 0.8 ? 'font-size:.82rem' : whole))
+    .replace(/font-size:\s*(\d+(?:\.\d+)?)px/g, (whole, n) => (Number(n) < 13 ? 'font-size:13px' : whole));
+
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : full.endsWith('.html') ? [full] : [];
   });
+}
+
+// Emoji were used as icons on the older pages. They are removed; layout no longer relies on them.
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu;
+const EMOJI_ENTITY = /&#(?:x1F[0-9A-Fa-f]{3}|1[23]\d{4}|x2[67][0-9A-Fa-f]{2});/g;
+const stripEmoji = (html: string) => html.replace(EMOJI, '').replace(EMOJI_ENTITY, '');
+
+// ---------------------------------------------------------------------------
+// Forms (read once from the older Forms & Downloads page)
+// ---------------------------------------------------------------------------
+
+export interface HubForm {
+  name: string;
+  brand: string;
+  href: string;
+  category: string;
+}
+
+const FORM_CATEGORIES: Record<string, string> = {
+  'order-forms': 'Order forms',
+  'sample-forms': 'Sample forms',
+  'cutout-sheets': 'Appliance cutout sheets',
+  'warranty': 'Warranty',
+  'logos': 'Logos',
+  'other': 'Other',
+};
+const FORM_BRANDS = ['Shiloh', 'Eclipse', 'Aspect'];
+
+let formsCache: HubForm[] | undefined;
+export function hubForms(): HubForm[] {
+  if (formsCache) return formsCache;
+  const html = readFileSync(join(LEGACY_DIR, 'downloads.html'), 'utf8');
+  formsCache = [...html.matchAll(/<a href="([^"]+)"[^>]*class="dl-card"[^>]*data-cat="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((m) => ({
+    href: m[1],
+    category: m[2],
+    name: decode(m[3].match(/class="dl-name"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? ''),
+    brand: decode(m[3].match(/class="dl-meta"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? ''),
+  }));
+  return formsCache;
+}
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+/** Forms as one table: a row per form, a column per line. */
+export function formsTableHtml(): string {
+  const forms = hubForms();
+  const sections = Object.entries(FORM_CATEGORIES)
+    .map(([category, label]) => {
+      const inCategory = forms.filter((f) => f.category === category);
+      if (inCategory.length === 0) return '';
+      const names = [...new Set(inCategory.map((f) => f.name))];
+      const rows = names
+        .map((name) => {
+          const same = inCategory.filter((f) => f.name === name);
+          const cells = FORM_BRANDS.map((brand) => {
+            const form = same.find((f) => f.brand.toLowerCase() === brand.toLowerCase());
+            return `<td${form ? '' : ' class="forms-empty-cell"'}>${form ? `<a href="${escapeHtml(form.href)}" target="_blank" rel="noopener" aria-label="${escapeHtml(`${name}, ${brand}`)}"><span class="forms-line">${brand}</span><span class="forms-verb">Download</span></a>` : '<span class="forms-none" aria-label="Not available">–</span>'}</td>`;
+          }).join('');
+          const general = same.filter((f) => !FORM_BRANDS.some((b) => b.toLowerCase() === f.brand.toLowerCase()));
+          const generalCell = general.length
+            ? general.map((f) => `<a href="${escapeHtml(f.href)}" target="_blank" rel="noopener" aria-label="${escapeHtml(`${name}, ${f.brand}`)}"><span class="forms-line">${escapeHtml(f.brand)}</span><span class="forms-verb">Download</span></a>`).join(' ')
+            : '<span class="forms-none" aria-label="Not available">–</span>';
+          return `<tr data-search="${escapeHtml(`${name} ${label} ${same.map((f) => f.brand).join(' ')}`.toLowerCase())}"><th scope="row">${escapeHtml(name)}</th>${cells}<td${general.length ? '' : ' class="forms-empty-cell"'}>${generalCell}</td></tr>`;
+        })
+        .join('');
+      return `<tbody data-category="${category}"><tr class="forms-group"><th colspan="5" scope="colgroup">${label}</th></tr>${rows}</tbody>`;
+    })
+    .join('');
+  return `<div class="forms-tools"><label for="forms-search">Find a form</label><input id="forms-search" type="search" placeholder="Try order form, cutout, warranty…"><p id="forms-count" aria-live="polite"></p></div>
+<div class="forms-table-wrap"><table class="forms-table"><thead><tr><th scope="col">Form</th>${FORM_BRANDS.map((b) => `<th scope="col">${b}</th>`).join('')}<th scope="col">All lines</th></tr></thead>${sections}</table></div>
+<p id="forms-empty" hidden>No forms match. Clear the search to see them all.</p>`;
+}
+
+const FORMS_SCRIPT = `<script>
+(function () {
+  var input = document.getElementById('forms-search');
+  if (!input) return;
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.forms-table tbody tr[data-search]'));
+  function update() {
+    var q = input.value.trim().toLowerCase(), shown = 0;
+    rows.forEach(function (row) { var hit = !q || row.getAttribute('data-search').indexOf(q) !== -1; row.hidden = !hit; if (hit) shown++; });
+    document.querySelectorAll('.forms-table tbody').forEach(function (body) {
+      body.querySelector('.forms-group').hidden = !body.querySelector('tr[data-search]:not([hidden])');
+    });
+    document.getElementById('forms-count').textContent = shown + (shown === 1 ? ' form' : ' forms');
+    document.getElementById('forms-empty').hidden = shown > 0;
+  }
+  input.addEventListener('input', update);
+  update();
+})();
+</script>`;
+
+// ---------------------------------------------------------------------------
+// FAQs (read from the data inside the older FAQ page)
+// ---------------------------------------------------------------------------
+
+export interface HubFaq {
+  cat: string;
+  q: string;
+  a: string;
+}
+export function hubFaqs(): HubFaq[] {
+  const html = readFileSync(join(LEGACY_DIR, 'faq.html'), 'utf8');
+  const source = html.match(/var FAQS = (\[[\s\S]*?\n\s*\]);/)?.[1];
+  if (!source) return [];
+  // The page's own data literal, evaluated at build time only.
+  const faqs = new Function(`return ${source};`)() as HubFaq[];
+  return faqs.map((f) => ({ cat: f.cat, q: f.q, a: f.a.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() }));
 }
 
 function replacePlayers(main: string): string {
@@ -163,7 +276,15 @@ function parse(file: string): LegacyPage {
   if (mainOpen === -1 || mainEnd === -1) throw new Error(`No <main> in ${file}`);
 
   let main = html.slice(mainStart, mainEnd);
-  main = fixLinks(main);
+  main = stripEmoji(fixLinks(main));
+  if (slug === 'downloads') {
+    // The grid of 48 tiles becomes one table: a row per form, a column per line.
+    const from = main.indexOf('<div class="dl-controls"');
+    const to = main.indexOf('<h2 class="photos-heading"');
+    if (from === -1 || to === -1) throw new Error('Forms & Downloads page layout changed; update dealerHub.ts');
+    main = main.slice(0, from) + formsTableHtml() + main.slice(to);
+    main = main.replace('Use the category tabs or search to find what you need.', 'Each form is listed once, with a download for every line that has it.');
+  }
   main = main.replace(/<!--HUB:TEAM-->/g, teamTableHtml());
   main = replacePlayers(main);
 
@@ -171,7 +292,11 @@ function parse(file: string): LegacyPage {
     .map((m) => m[0])
     .filter((s) => !SHELL_SCRIPT_MARKERS.some((marker) => s.includes(marker)))
     .join('\n');
-  const pageScripts = fixLinks(scripts);
+  let pageScripts = stripEmoji(fixLinks(scripts));
+  if (slug === 'downloads') {
+    const photos = pageScripts.indexOf('// Dealer Photos filter');
+    pageScripts = `${FORMS_SCRIPT}\n<script>\n${photos === -1 ? '' : pageScripts.slice(photos).replace(/<\/script>[\s\S]*$/, '')}\n</script>`;
+  }
 
   const title = (head.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? slug)
     .replace(/\s*\|\s*Pinnacle Sales.*$/, '')
@@ -183,7 +308,7 @@ function parse(file: string): LegacyPage {
     slug,
     title,
     description,
-    styles: [...head.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
+    styles: [...head.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => liftSmallText(m[1])),
     stylesheets: [...head.matchAll(/<link rel="stylesheet" href="(\/_astro\/[^"]+)"/g)]
       .map((m) => m[1])
       .filter((href) => !SHELL_STYLESHEETS.some((name) => href.includes(name))),

@@ -47,3 +47,12 @@ Checks: `npm run test:hub`.
 ## Pages folded into the steps
 
 Ordering SOPs, Project Workflows, Training and 2020 / ProKitchen Training are no longer pages. Their content appears on the step pages (see `procedure` and `practice` in `steps.ts`), and their old addresses redirect.
+
+## Layout and tools (December 2026 UX pass)
+
+- **Hub bar:** hub pages use their own slim bar (`DealerHubLayout.astro`), not the public site header. It holds search, Present, and sign-out.
+- **Search:** `src/pages/dealer-hub/search-index.json.ts` builds one index of steps, videos, forms, FAQs and pages. Nothing to maintain by hand.
+- **Presentation view:** the Present button hides the menu and enlarges the text for screen sharing. It stays on from page to page until switched off.
+- **Step pages:** forms and the request button sit at the top, then `rules` from `steps.ts`, then videos. Procedure and practice open on click.
+- **Forms & Downloads:** generated as a table (`formsTableHtml` in `src/lib/dealerHub.ts`) from the form list in `src/legacy-hub/downloads.html`.
+- **Type:** body text is Assistant, headings Questrial. Sizes under 13px on older pages are lifted at build time.

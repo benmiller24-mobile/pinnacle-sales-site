@@ -34,11 +34,32 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
     {assets.styles.map((css) => <style is:inline set:html={css}></style>)}
   </Fragment>
   <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › {step.number > 0 ? 'Your order, step by step' : 'Start here'}</p>
+  {step.number > 0 && (
+    <nav class="step-pager" aria-label="Order steps">
+      {previous ? <a href={stepHref(previous.id)} aria-label={`Previous step: ${previous.title}`}>‹</a> : <span aria-hidden="true"></span>}
+      <span class="step-pager-now">Step {step.number} of {orderSteps.length}</span>
+      {next ? <a href={stepHref(next.id)} aria-label={`Next step: ${next.title}`}>›</a> : <span aria-hidden="true"></span>}
+    </nav>
+  )}
   <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number} of ${orderSteps.length}` : 'Start here'}</p>
   <h1>{step.title}</h1>
   <p class="page-subtitle">{step.intro}</p>
 
   {step.number > 0 && <StepStrip current={step.id} />}
+
+  <div class="step-actions">
+    <a class="hub-button" href={step.cta.href}>{step.cta.label}</a>
+    {step.forms.map((f) => <a class="hub-button secondary" href={f.href}>{f.label}</a>)}
+  </div>
+
+  {step.rules && step.rules.length > 0 && (
+    <section class="step-rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Get these right</h2>
+      <ol>
+        {step.rules.map((rule) => <li>{rule}</li>)}
+      </ol>
+    </section>
+  )}
 
   {step.number === 0 && (
     <div class="hub-callout">
@@ -51,7 +72,6 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
   {ready.length > 0 && (
     <>
       <h2 class="hub-section">Watch</h2>
-      <p class="hub-section-note">{ready.length} {ready.length === 1 ? 'video' : 'videos'} for this step.</p>
       <div class="video-grid">
         {ready.map((v) => <VideoCard video={v} cta={step.cta} />)}
       </div>
@@ -63,10 +83,10 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
       <h2 class="hub-section" id="how">How to do it</h2>
       <div class="hub-procedure">
         {procedure.map((piece) => (
-          <section class="hub-piece">
-            <h3>{piece.title}</h3>
+          <details class="hub-piece">
+            <summary>{piece.title}</summary>
             <Fragment set:html={piece.html} />
-          </section>
+          </details>
         ))}
       </div>
     </>
@@ -78,32 +98,21 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
       <p class="hub-section-note">Walk through these with your team. The sample jobs are fictional; use the current factory guidance for your real projects.</p>
       <div class="hub-procedure">
         {practice.map((piece) => (
-          <section class="hub-piece practice-lesson">
-            <h3>{piece.title}</h3>
+          <details class="hub-piece practice-lesson">
+            <summary>{piece.title}</summary>
             <Fragment set:html={piece.html} />
-          </section>
+          </details>
         ))}
       </div>
     </>
   )}
 
   {upcoming.length > 0 && (
-    <>
-      <h2 class="hub-section">Coming to this step</h2>
-      <p class="hub-section-note">These videos are being made now. Until they are here, your rep can walk you through any of them.</p>
+    <details class="hub-more" id="coming">
+      <summary>{upcoming.length} more {upcoming.length === 1 ? 'video' : 'videos'} coming to this step</summary>
+      <p class="hub-section-note">These are being made now. Until they are here, your rep can walk you through any of them.</p>
       <UpcomingList videos={upcoming} />
-    </>
-  )}
-
-  {step.forms.length > 0 && (
-    <>
-      <h2 class="hub-section">Forms for this step</h2>
-      <ul class="link-list">
-        {step.forms.map((f) => (
-          <li><a href={f.href}>{f.label}{f.note && <span>{f.note}</span>}</a></li>
-        ))}
-      </ul>
-    </>
+    </details>
   )}
 
   {step.reference.length > 0 && (
@@ -116,12 +125,6 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
       </ul>
     </>
   )}
-
-  <div class="hub-callout">
-    <h2>Want a second set of eyes?</h2>
-    <p>Send it to us and we will look at it with you.</p>
-    <a class="hub-button" href={step.cta.href}>{step.cta.label}</a>
-  </div>
 
   <p>
     {previous && <a class="hub-button secondary" href={stepHref(previous.id)}>← {previous.number}. {previous.short}</a>}

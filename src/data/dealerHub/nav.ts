@@ -8,6 +8,8 @@ export interface NavItem {
 }
 export interface NavGroup {
   heading: string;
+  /** Shown as one expandable entry; open when the current page is inside it. */
+  collapsible?: boolean;
   items: NavItem[];
 }
 
@@ -20,7 +22,15 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
+    heading: 'Get help',
+    items: [
+      { href: '/dealer-hub/submit/', label: 'Submit a Request' },
+      { href: '/dealer-hub/support/', label: 'Support & Escalation' },
+    ],
+  },
+  {
     heading: 'Your order, step by step',
+    collapsible: true,
     items: orderSteps.map((s) => ({ href: stepHref(s.id), label: `${s.number}. ${s.short}` })),
   },
   {
@@ -41,13 +51,6 @@ export const navGroups: NavGroup[] = [
       { href: '/dealer-hub/showroom/', label: 'Showroom Standards' },
       { href: '/dealer-hub/us-stone-group/', label: 'US Stone Group' },
       { href: '/dealer-hub/pronorm/', label: 'Pronorm Kitchens' },
-    ],
-  },
-  {
-    heading: 'Get help',
-    items: [
-      { href: '/dealer-hub/submit/', label: 'Submit a Request' },
-      { href: '/dealer-hub/support/', label: 'Support & Escalation' },
     ],
   },
 ];
