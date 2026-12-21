@@ -2,7 +2,12 @@
 import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
 import { orderSteps, stepHref } from '../../data/dealerHub/steps';
 import { videosForStep, liveVideos } from '../../data/dealerHub/videos';
-import { generalSupport, factorySupport } from '../../data/dealerHub/team';
+import { generalSupport, factorySupport, team } from '../../data/dealerHub/team';
+
+// state -> rep, for the "Your rep" card. Filled in by the script once we know who is signed in.
+const reps = Object.fromEntries(
+  team.flatMap((m) => (m.states ?? []).map((st) => [st, { name: m.name, phone: m.phone, phoneDisplay: m.phoneDisplay, email: m.email }])),
+);
 
 const countFor = (id: (typeof orderSteps)[number]['id']) => {
   const live = videosForStep(id).filter((v) => v.status === 'live').length;
@@ -36,6 +41,12 @@ const more = [
     {' '}
     <a class="hub-button secondary" id="welcome-secondary" href="/dealer-hub/start/">New to Pinnacle</a>
   </div>
+
+  <aside class="rep-card" id="rep-card" data-reps={JSON.stringify(reps)} hidden>
+    <p class="hub-eyebrow">Your Pinnacle rep</p>
+    <p class="rep-name" id="rep-name"></p>
+    <p class="rep-contact"><a id="rep-phone"></a> · <a id="rep-email"></a></p>
+  </aside>
 
   <h2 class="hub-section">Your order, step by step</h2>
   <p class="hub-section-note">From the first conversation with your customer to the last part on site.</p>
@@ -83,7 +94,20 @@ const more = [
   <script is:inline slot="scripts">
     // Open the dashboard on what this person has left to do.
     (function () {
+      var repCard = document.getElementById('rep-card');
+      var reps = JSON.parse(repCard.getAttribute('data-reps') || '{}');
+      function paintRep(state) {
+        var rep = state && state.state && reps[state.state];
+        if (!rep) return;
+        document.getElementById('rep-name').textContent = rep.name;
+        var phone = document.getElementById('rep-phone');
+        phone.textContent = rep.phoneDisplay; phone.href = 'tel:' + rep.phone;
+        var email = document.getElementById('rep-email');
+        email.textContent = rep.email; email.href = 'mailto:' + rep.email;
+        repCard.hidden = false;
+      }
       function paint(state) {
+        paintRep(state);
         var first = state && state.firstOrder;
         if (!first) return;
         var title = document.getElementById('welcome-title');

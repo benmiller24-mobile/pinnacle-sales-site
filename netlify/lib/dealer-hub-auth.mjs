@@ -60,15 +60,21 @@ function b64url(buf) {
   return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-export function signSession({ username, displayName }, secret) {
+/** Two-letter US state code in capitals, or '' when the value is not one. */
+export function normalizeState(value) {
+  const code = String(value ?? '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : '';
+}
+
+export function signSession({ username, displayName, state }, secret) {
   const payload = b64url(
-    JSON.stringify({ u: username, n: displayName, x: Math.floor(Date.now() / 1000) + SESSION_TTL_S })
+    JSON.stringify({ u: username, n: displayName, s: normalizeState(state) || undefined, x: Math.floor(Date.now() / 1000) + SESSION_TTL_S })
   );
   const sig = b64url(createHmac('sha256', secret).update(payload).digest());
   return `${payload}.${sig}`;
 }
 
-/** Verify a session token made by signSession. Returns { username, displayName } or null. */
+/** Verify a session token made by signSession. Returns { username, displayName, state } or null. */
 export function verifySession(token, secret) {
   if (typeof token !== 'string' || token.length > 4096 || !secret) return null;
   const dot = token.indexOf('.');
@@ -81,7 +87,7 @@ export function verifySession(token, secret) {
     const data = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
     if (typeof data?.u !== 'string' || typeof data?.x !== 'number') return null;
     if (data.x < Math.floor(Date.now() / 1000)) return null;
-    return { username: data.u, displayName: typeof data.n === 'string' ? data.n : data.u };
+    return { username: data.u, displayName: typeof data.n === 'string' ? data.n : data.u, state: normalizeState(data.s) };
   } catch {
     return null;
   }

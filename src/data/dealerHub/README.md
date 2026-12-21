@@ -56,3 +56,17 @@ Ordering SOPs, Project Workflows, Training and 2020 / ProKitchen Training are no
 - **Step pages:** forms and the request button sit at the top, then `rules` from `steps.ts`, then videos. Procedure and practice open on click.
 - **Forms & Downloads:** generated as a table (`formsTableHtml` in `src/lib/dealerHub.ts`) from the form list in `src/legacy-hub/downloads.html`.
 - **Type:** body text is Assistant, headings Questrial. Sizes under 13px on older pages are lifted at build time.
+
+## Each dealer's own rep
+
+Give an account a state and the dashboard shows that state's rep (`states` in `team.ts`):
+
+    node scripts/dealer-hub-users.mjs add kat@shop.com "Kat · Shop" CO
+    node scripts/dealer-hub-users.mjs state kat@shop.com CO
+
+The import CSV accepts an optional `state` column. A change takes effect the next time the person signs in.
+
+## Photo archive and video library
+
+- The dealer photo archive is its own page, `/dealer-hub/marketing/photos/`, built from the photo section of `src/legacy-hub/downloads.html`.
+- The video library shows one compact row per video; opening a row shows the player. `/dealer-hub/videos/#<video id>` opens that row.

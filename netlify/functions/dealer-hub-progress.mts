@@ -65,7 +65,7 @@ export default async (req: Request) => {
   const stored = (await store.get(session.username, { type: 'json' })) as any;
 
   if (req.method === 'GET') {
-    return json(200, { username: session.username, displayName: session.displayName, ...publicView(stored, required) });
+    return json(200, { username: session.username, displayName: session.displayName, state: session.state, ...publicView(stored, required) });
   }
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -84,7 +84,7 @@ export default async (req: Request) => {
   }
   if (justCompleted) await announce(session.username, session.displayName, record.firstOrderCompletedAt);
 
-  return json(200, { username: session.username, displayName: session.displayName, ...publicView(record, required) });
+  return json(200, { username: session.username, displayName: session.displayName, state: session.state, ...publicView(record, required) });
 };
 
 export const config: Config = { path: '/api/dealer-hub/progress' };

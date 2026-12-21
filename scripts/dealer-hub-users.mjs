@@ -7,12 +7,14 @@
 //   export NETLIFY_AUTH_TOKEN=<personal access token: app.netlify.com/user/applications>
 //
 // Usage:
-//   node scripts/dealer-hub-users.mjs add   <username> "<Display Name>"   # prints a new password once
+//   node scripts/dealer-hub-users.mjs add   <username> "<Display Name>" [STATE]   # prints a new password once
+//       STATE is the dealer's two-letter state (CO, CA…). It decides which rep the hub shows them.
+//   node scripts/dealer-hub-users.mjs state <username> <STATE>            # set or change the state
 //   node scripts/dealer-hub-users.mjs reset <username>                    # prints a new password once
 //   node scripts/dealer-hub-users.mjs remove <username>
 //   node scripts/dealer-hub-users.mjs list
 //   node scripts/dealer-hub-users.mjs import <accounts.csv> > new-passwords.csv
-//       CSV columns: username,displayName  (header row required)
+//       CSV columns: username,displayName and optionally state  (header row required)
 //       Writes username,displayName,password to stdout — send each dealer
 //       their own line, then delete the file.
 //
@@ -20,7 +22,7 @@
 // stored. Nothing is written to the repo.
 import { readFileSync } from 'node:fs';
 import { getStore } from '@netlify/blobs';
-import { USERS_STORE, normalizeUsername, hashPassword, generatePassword } from '../netlify/lib/dealer-hub-auth.mjs';
+import { USERS_STORE, normalizeUsername, normalizeState, hashPassword, generatePassword } from '../netlify/lib/dealer-hub-auth.mjs';
 
 const siteID = process.env.NETLIFY_SITE_ID;
 const token = process.env.NETLIFY_AUTH_TOKEN;
@@ -55,19 +57,23 @@ function parseCsv(text) {
 
 const csvCell = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-async function setAccount(username, displayName) {
+async function setAccount(username, displayName, state) {
   const password = generatePassword();
-  await store.setJSON(username, { displayName, hash: await hashPassword(password), updatedAt: new Date().toISOString() });
+  const record = { displayName, hash: await hashPassword(password), updatedAt: new Date().toISOString() };
+  const code = normalizeState(state);
+  if (code) record.state = code;
+  await store.setJSON(username, record);
   return password;
 }
 
-const [cmd, a1, a2] = process.argv.slice(2);
+const [cmd, a1, a2, a3] = process.argv.slice(2);
 
 switch (cmd) {
   case 'add': {
     const username = normalizeUsername(a1);
-    if (!username || !a2) throw new Error('Usage: add <username> "<Display Name>"');
-    const password = await setAccount(username, a2);
+    if (!username || !a2) throw new Error('Usage: add <username> "<Display Name>" [STATE]');
+    if (a3 && !normalizeState(a3)) throw new Error(`Not a two-letter state: ${a3}`);
+    const password = await setAccount(username, a2, a3);
     console.log(`${username}  →  ${password}`);
     break;
   }
@@ -75,8 +81,18 @@ switch (cmd) {
     const username = normalizeUsername(a1);
     const existing = await store.get(username, { type: 'json' });
     if (!existing) throw new Error(`No account: ${username}`);
-    const password = await setAccount(username, existing.displayName || username);
+    const password = await setAccount(username, existing.displayName || username, existing.state);
     console.log(`${username}  →  ${password}`);
+    break;
+  }
+  case 'state': {
+    const username = normalizeUsername(a1);
+    const code = normalizeState(a2);
+    if (!username || !code) throw new Error('Usage: state <username> <STATE>');
+    const existing = await store.get(username, { type: 'json' });
+    if (!existing) throw new Error(`No account: ${username}`);
+    await store.setJSON(username, { ...existing, state: code });
+    console.log(`${username}  →  ${code} (takes effect the next time they sign in)`);
     break;
   }
   case 'remove': {
@@ -89,7 +105,7 @@ switch (cmd) {
     const { blobs } = await store.list();
     for (const b of blobs) {
       const acct = await store.get(b.key, { type: 'json' });
-      console.log(`${b.key}\t${acct?.displayName || ''}\t${acct?.updatedAt || ''}`);
+      console.log(`${b.key}\t${acct?.displayName || ''}\t${acct?.state || ''}\t${acct?.updatedAt || ''}`);
     }
     break;
   }
@@ -99,16 +115,17 @@ switch (cmd) {
     const ui = header.findIndex((h) => h.toLowerCase() === 'username');
     const ni = header.findIndex((h) => h.toLowerCase() === 'displayname');
     if (ui < 0 || ni < 0) throw new Error('CSV needs a header row with username,displayName');
+    const si = header.findIndex((h) => h.toLowerCase() === 'state');
     console.log('username,displayName,password');
     for (const r of rows) {
       const username = normalizeUsername(r[ui]);
       if (!username) continue;
-      const password = await setAccount(username, r[ni] || username);
+      const password = await setAccount(username, r[ni] || username, si < 0 ? undefined : r[si]);
       console.log([username, r[ni] || username, password].map(csvCell).join(','));
     }
     break;
   }
   default:
-    console.error('Commands: add | reset | remove | list | import   (see header of this file)');
+    console.error('Commands: add | reset | state | remove | list | import   (see header of this file)');
     process.exit(1);
 }

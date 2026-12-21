@@ -113,6 +113,7 @@ const anchor = (from: string, hash: string, to: string): [RegExp, string] => [
 
 const linkFixes: [RegExp, string][] = [
   // Lessons that moved from Project Workflows onto their step.
+  anchor('/dealer-hub/downloads', 'photos', '/dealer-hub/marketing/photos/'),
   anchor('/dealer-hub/project-workflows', 'acknowledgment', '/dealer-hub/order/confirmation/#practice'),
   anchor('/dealer-hub/project-workflows', 'delivery', '/dealer-hub/order/delivery/#practice'),
   anchor('/dealer-hub/project-workflows', 'closeout', '/dealer-hub/order/delivery/#practice'),
@@ -282,7 +283,11 @@ function parse(file: string): LegacyPage {
     const from = main.indexOf('<div class="dl-controls"');
     const to = main.indexOf('<h2 class="photos-heading"');
     if (from === -1 || to === -1) throw new Error('Forms & Downloads page layout changed; update dealerHub.ts');
-    main = main.slice(0, from) + formsTableHtml() + main.slice(to);
+    // The photo archive now has its own page under Marketing Kit (see photosPage()).
+    main =
+      main.slice(0, from) +
+      formsTableHtml() +
+      '<p class="forms-photos-link">Looking for project and showroom photos? They are in the <a href="/dealer-hub/marketing/photos/">dealer photo archive</a> in the Marketing Kit.</p>';
     main = main.replace('Use the category tabs or search to find what you need.', 'Each form is listed once, with a download for every line that has it.');
   }
   main = main.replace(/<!--HUB:TEAM-->/g, teamTableHtml());
@@ -294,8 +299,7 @@ function parse(file: string): LegacyPage {
     .join('\n');
   let pageScripts = stripEmoji(fixLinks(scripts));
   if (slug === 'downloads') {
-    const photos = pageScripts.indexOf('// Dealer Photos filter');
-    pageScripts = `${FORMS_SCRIPT}\n<script>\n${photos === -1 ? '' : pageScripts.slice(photos).replace(/<\/script>[\s\S]*$/, '')}\n</script>`;
+    pageScripts = FORMS_SCRIPT;
   }
 
   const title = (head.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? slug)
@@ -320,8 +324,33 @@ function parse(file: string): LegacyPage {
 let cache: LegacyPage[] | undefined;
 const allLegacy = () => (cache ??= walk(LEGACY_DIR).map(parse));
 
+/** The dealer photo archive, lifted off Forms & Downloads onto its own page. */
+function photosPage(): LegacyPage {
+  const file = join(LEGACY_DIR, 'downloads.html');
+  const html = readFileSync(file, 'utf8');
+  const downloads = parse(file);
+  const mainEnd = html.lastIndexOf('</main>');
+  const from = html.indexOf('<h2 class="photos-heading"');
+  if (from === -1) throw new Error('Dealer photo section not found in downloads.html');
+  const section = stripEmoji(fixLinks(html.slice(from, mainEnd)))
+    .replace(/<h2 class="photos-heading"[^>]*>[\s\S]*?<\/h2>/, '')
+    .replace(/see the <a href="[^"]*">Marketing Kit photo library<\/a>/, 'see the <a href="/dealer-hub/marketing/#photos">Marketing Kit photo library</a>')
+    // 124 photos: load each one only as it scrolls into view.
+    .replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async" ');
+  const script = html.slice(mainEnd).match(/\/\/ Dealer Photos filter[\s\S]*?(?=<\/script>)/)?.[0] ?? '';
+  return {
+    slug: 'marketing/photos',
+    title: 'Dealer Photo Archive',
+    description: 'Project and showroom photos for your marketing. Click any photo to download.',
+    styles: downloads.styles,
+    stylesheets: downloads.stylesheets,
+    main: `<p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › <a href="/dealer-hub/marketing/">Marketing Kit</a></p><h1>Dealer Photo Archive</h1>${section}`,
+    scripts: script ? `<script>\n${script}\n</script>` : '',
+  };
+}
+
 /** Older pages that are still published as pages of their own. */
-export const legacyPages = (): LegacyPage[] => allLegacy().filter((p) => !(p.slug in RETIRED));
+export const legacyPages = (): LegacyPage[] => [...allLegacy().filter((p) => !(p.slug in RETIRED)), photosPage()];
 
 // ---------------------------------------------------------------------------
 // Pieces of older pages, shown on the step they belong to

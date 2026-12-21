@@ -4,6 +4,7 @@ import VideoCard from '../../../components/hub/VideoCard.astro';
 import UpcomingList from '../../../components/hub/UpcomingList.astro';
 import { liveVideos, upcomingVideos, categoryLabels, type HubVideo } from '../../../data/dealerHub/videos';
 import { stepById } from '../../../data/dealerHub/steps';
+import { durationLabel } from '../../../lib/dealerHub';
 
 // Library order: follow the order, step by step, first-order videos first within a step.
 const byStep = (a: HubVideo, b: HubVideo) =>
@@ -40,24 +41,44 @@ const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filte
   </div>
 
   <p id="vl-count" aria-live="polite">{live.length} videos</p>
-  <div class="video-grid" id="vl-grid">
-    {live.map((v) => <VideoCard video={v} level="h2" showStep={true} cta={stepById(v.step).cta} />)}
+  <!-- One compact row per video. Opening a row shows the player, chapters and transcript. -->
+  <div class="vl-list" id="vl-grid">
+    {live.map((v) => {
+      const step = stepById(v.step);
+      return (
+        <details class="vl-row" id={`row-${v.id}`} data-video={v.id} data-cat={v.category}
+          data-search={[v.title, v.description, v.apply ?? '', categoryLabels[v.category], step.title, ...(v.chapters ?? []).map((c) => c.label)].join(' ').toLowerCase()}>
+          <summary>
+            {v.poster ? <img src={v.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /> : <span class="vl-thumb-blank" aria-hidden="true"></span>}
+            <span class="vl-row-text">
+              <span class="vl-row-meta">
+                {categoryLabels[v.category]} · {durationLabel(v)}{step.number > 0 && ` · Step ${step.number}`}
+                <span class="watched" data-watched-for={v.id} hidden> · ✓ Watched</span>
+              </span>
+              <strong>{v.title}</strong>
+              <span class="vl-row-desc">{v.description}</span>
+            </span>
+          </summary>
+          <VideoCard video={v} level="h2" showStep={true} cta={step.cta} />
+        </details>
+      );
+    })}
   </div>
   <p id="vl-empty" hidden>No videos match your search. Clear the search or select another category.</p>
 
   {upcoming.length > 0 && (
-    <section id="vl-upcoming">
-      <h2 class="hub-section">In production</h2>
-      <p class="hub-section-note">{upcoming.length} more videos are being made. Your rep can walk you through any of these today.</p>
+    <details class="hub-more" id="vl-upcoming">
+      <summary>{upcoming.length} more videos in production</summary>
+      <p class="hub-section-note">Your rep can walk you through any of these today.</p>
       <UpcomingList videos={upcoming} />
-    </section>
+    </details>
   )}
 
   <script is:inline slot="scripts">
     (function () {
       var active = 'all';
       var input = document.getElementById('vl-search');
-      var cards = Array.prototype.slice.call(document.querySelectorAll('#vl-grid .video-card'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#vl-grid .vl-row'));
       var rows = Array.prototype.slice.call(document.querySelectorAll('#vl-upcoming .upcoming-list li'));
       var tabs = Array.prototype.slice.call(document.querySelectorAll('.vl-tab'));
       function matches(el, q) {
@@ -75,7 +96,7 @@ const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filte
         var upcoming = 0;
         rows.forEach(function (row) { var show = matches(row, q); row.hidden = !show; if (show) upcoming++; });
         var section = document.getElementById('vl-upcoming');
-        if (section) section.hidden = upcoming === 0;
+        if (section) { section.hidden = upcoming === 0; if (q && upcoming > 0) section.open = true; }
         document.getElementById('vl-count').textContent = count + ' of ' + cards.length + ' videos';
         document.getElementById('vl-empty').hidden = count > 0 || upcoming > 0;
       }
@@ -90,6 +111,21 @@ const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filte
         });
       });
       input.addEventListener('input', update);
+
+      // Only one row open at a time, and a link such as /dealer-hub/videos/#lead-times opens its row.
+      cards.forEach(function (row) {
+        row.addEventListener('toggle', function () {
+          if (!row.open) { var v = row.querySelector('video'); if (v) v.pause(); return; }
+          cards.forEach(function (other) { if (other !== row) other.open = false; });
+        });
+      });
+      function openFromHash() {
+        var id = decodeURIComponent(location.hash.slice(1)).replace(/^row-/, '');
+        var row = id && document.getElementById('row-' + id);
+        if (row) { row.open = true; row.scrollIntoView({ block: 'start' }); }
+      }
+      window.addEventListener('hashchange', openFromHash);
+      openFromHash();
     })();
   </script>
 </DealerHubLayout>

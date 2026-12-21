@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks for the Dealer Hub sign-in and progress helpers. Run: npm run test:hub
 import assert from 'node:assert/strict';
-import { hashPassword, verifyPassword, signSession, verifySession, sessionFromRequest, SESSION_COOKIE } from '../netlify/lib/dealer-hub-auth.mjs';
+import { hashPassword, verifyPassword, signSession, verifySession, sessionFromRequest, normalizeState, SESSION_COOKIE } from '../netlify/lib/dealer-hub-auth.mjs';
 import { recordWatch, publicView, isVideoId, completionMessage, MAX_VIDEOS_PER_ACCOUNT } from '../netlify/lib/dealer-hub-progress.mjs';
 
 const secret = 'x'.repeat(40);
@@ -17,7 +17,13 @@ await check('password hash verifies, wrong password and missing account do not',
 
 await check('session round-trips', () => {
   const token = signSession({ username: 'a@b.com', displayName: 'A · B' }, secret);
-  assert.deepEqual(verifySession(token, secret), { username: 'a@b.com', displayName: 'A · B' });
+  assert.deepEqual(verifySession(token, secret), { username: 'a@b.com', displayName: 'A · B', state: '' });
+});
+
+await check('state travels in the session and bad values are dropped', () => {
+  assert.equal(verifySession(signSession({ username: 'a@b.com', displayName: 'A', state: 'co' }, secret), secret).state, 'CO');
+  assert.equal(verifySession(signSession({ username: 'a@b.com', displayName: 'A', state: 'Colorado' }, secret), secret).state, '');
+  for (const bad of ['', 'C', 'COL', '12', null, undefined]) assert.equal(normalizeState(bad), '');
 });
 
 await check('tampered, wrongly signed, malformed and expired sessions are rejected', () => {

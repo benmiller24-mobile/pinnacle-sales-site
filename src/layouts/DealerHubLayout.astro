@@ -134,7 +134,7 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       // (netlify/functions/dealer-hub-progress.mts). A copy is kept in this browser so
       // the page still marks them when the server cannot be reached.
       var WATCHED_KEY = 'pinnacle_hub_watched';
-      var state = { watched: {}, firstOrder: null };
+      var state = { watched: {}, firstOrder: null, state: '' };
       try { state.watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}') || {}; } catch (e) {}
 
       function paint() {
@@ -147,6 +147,7 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
         if (!data || !data.watched) return;
         Object.keys(data.watched).forEach(function (id) { state.watched[id] = data.watched[id]; });
         state.firstOrder = data.firstOrder || null;
+        state.state = data.state || '';
         showName(data.displayName);
         try { localStorage.setItem(WATCHED_KEY, JSON.stringify(state.watched)); } catch (e) {}
         paint();
