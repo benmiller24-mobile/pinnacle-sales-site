@@ -169,7 +169,7 @@ const series: HubVideo[] = [
       description: 'A standard depth costs nothing when you pick it in Add-Ons. Typing the depth on the General tab does not count.',
       internalNote: 'Every screen is Eclipse. Tall cabinets and the Shiloh inset-only depth are not covered.' }),
   p({ id: 'half-depth-shelves-and-rollouts', series: '2020 for WW', seriesNumber: 7, title: 'Half-depth shelves and rollouts', step: 'quote', category: 'software', seconds: 90, status: 'in-review',
-      description: 'Base and tall cabinets come with half-depth shelves unless the spec book says otherwise. How to add full-depth shelves, and what to know about rollouts in deep cabinets.',
+      description: 'Base and tall cabinets come with half-depth shelves unless the spec book says otherwise. How to add full-depth shelves, and what to know about rollouts in deep cabinets.' }),
   p({ id: 'toe-kick-4-inches', series: '2020 for WW', seriesNumber: 8, title: 'Toe kick: 4 inches, not 4 1/2', step: 'sell-and-spec', category: 'software', seconds: 100, status: 'in-review',
       description: 'The toe space is 4 inches and the box is 30 1/2. A 30 inch wall cabinet is 30 1/2 inches tall. Plan heights, stacks and crown from those numbers.',
       internalNote: 'Says the 30 1/2 rule holds on all three lines with no exception; notes-override-part-number names one.' }),
