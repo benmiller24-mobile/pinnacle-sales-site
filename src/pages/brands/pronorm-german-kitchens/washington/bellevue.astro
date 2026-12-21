@@ -2,11 +2,11 @@
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../../components/Breadcrumbs.astro';
 import DealerCTA from '../../../../components/DealerCTA.astro';
-const breadcrumbs = [{name:'Home',href:'/'},{name:'Brands',href:'/#brands'},{name:'Pronorm German Kitchens',href:'/brands/pronorm-german-kitchens/'},{name:'Washington',href:'/brands/pronorm-german-kitchens/washington/'},{name:'Bellevue'}];
+const breadcrumbs = [{name:'Home',href:'/'},{name:'Brands',href:'/brands/'},{name:'Pronorm German Kitchens',href:'/brands/pronorm-german-kitchens/'},{name:'Washington',href:'/brands/pronorm-german-kitchens/washington/'},{name:'Bellevue'}];
 const schema = {"@context":"https://schema.org","@type":"Service","serviceType":"Kitchen cabinetry dealer program and manufacturer representation","provider":{"@type":"Organization","name":"Pinnacle Sales","telephone":"+1-480-993-9224","url":"https://pinnaclesales.biz"},"areaServed":{"@type":"City","name":"Bellevue","containedInPlace":{"@type":"State","name":"Washington"}},"brand":"Pronorm German Kitchens","url":"https://pinnaclesales.biz/brands/pronorm-german-kitchens/washington/bellevue"};
 ---
-<BaseLayout title="Become a Pronorm Dealer in Bellevue | Pinnacle Sales" description="Carry Pronorm German Kitchens in Bellevue. Pinnacle Sales (exclusive US agent) offers protected territory, design support, and full German-factory coordination to Bellevue kitchen & bath dealers." schema={schema}>
-<div class="page-header"><h1>Become a Pronorm German Kitchens Dealer in Bellevue</h1><p>Pinnacle Sales — through European Kitchen Distributors, the exclusive US agent for Pronorm — recruits and supports Bellevue showrooms with protected territory, design support, and full coordination from the German factory.</p></div>
+<BaseLayout title="Become a Pronorm Dealer in Bellevue | Pinnacle Sales" description="Carry Pronorm German Kitchens in Bellevue. Pinnacle Sales and EKD, Pronorm’s exclusive U.S. distributor, offer protected territory, design support, and full German-factory coordination to Bellevue kitchen & bath dealers." schema={schema}>
+<div class="page-header"><h1>Become a Pronorm German Kitchens Dealer in Bellevue</h1><p>Pronorm is imported and supported in the U.S. by European Kitchen Distributors (EKD), Pronorm’s exclusive U.S. distributor, working with Pinnacle Sales to recruit and support Bellevue showrooms with protected territory, design support, and full coordination from the German factory.</p></div>
 <div class="content-narrow section">
 <Breadcrumbs items={breadcrumbs} />
 

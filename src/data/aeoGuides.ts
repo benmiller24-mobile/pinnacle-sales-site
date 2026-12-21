@@ -10,7 +10,7 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'become-a-shiloh-dealer',
     title: 'Become a Shiloh Dealer',
     href: '/guides/become-a-shiloh-dealer/',
-    description: 'Open Shiloh only. For custom shops and dealers leaving a box or semi-custom line.',
+    description: 'Why dealers sell Shiloh: the inset program, paint and species, hoods, and how to get started.',
   },
   {
     slug: 'shiloh-inset-cabinetry',
@@ -28,7 +28,7 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'how-to-become-a-kitchen-cabinet-dealer',
     title: 'How to Become a Kitchen Cabinet Dealer',
     href: '/guides/how-to-become-a-kitchen-cabinet-dealer/',
-    description: 'How kitchen dealers apply, get territory, and open Shiloh first — or any of the six public brands.',
+    description: 'How kitchen dealers apply, confirm territory and get set up with the brands that fit.',
   },
   {
     slug: 'protected-dealer-territories',
@@ -40,13 +40,13 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'pronorm-american-depths',
     title: 'Pronorm American Depths — Dealer Spec',
     href: '/guides/pronorm-american-depths/',
-    description: 'What American depths means on Pronorm: planned for American rooms and appliances. Factory stays in millimeters.',
+    description: 'How Pronorm’s 625mm cabinet depth fits American countertops and appliances.',
   },
   {
     slug: 'one-showroom-six-lines',
     title: 'One Showroom, Six Lines',
     href: '/guides/one-showroom-six-lines/',
-    description: 'Carry Shiloh, Eclipse, Aspect, Vistora, Pronorm, and US Stone from one partnership — not five brands.',
+    description: 'Carry Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone through one rep.',
   },
   {
     slug: 'face-frame-vs-frameless',
