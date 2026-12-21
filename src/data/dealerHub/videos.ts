@@ -35,7 +35,8 @@ export interface HubVideo {
   audience: Audience;
   /** Library filter. */
   category: 'ordering' | 'software' | 'product' | 'process' | 'expectations' | 'warranty' | 'getting-started' | 'dealer-spotlight';
-  /** Number in the "Order Right the First Time" series, when it is part of it. */
+  /** Series this video belongs to, and its number in that series. */
+  series?: string;
   seriesNumber?: number;
   /** One of the six videos to watch before a first order. */
   firstOrder?: boolean;
@@ -107,8 +108,8 @@ const existingVideos: HubVideo[] = (existing as any[]).map((v) => ({
 }));
 
 // ---------------------------------------------------------------------------
-// "Order Right the First Time" and the training series around it.
-// Numbers follow the December 2026 plan. 44-46 are rep-only and are not listed here.
+// The two series built in December 2026, then the videos still to make.
+// Plan numbers 44-46 are rep-only and are not listed here.
 // ---------------------------------------------------------------------------
 
 type Planned = Omit<HubVideo, 'status' | 'audience'> & { status?: VideoStatus; audience?: Audience };
@@ -120,30 +121,73 @@ const p = (v: Planned): HubVideo => ({
 });
 
 const series: HubVideo[] = [
-  // Ordering
-  p({ id: 'ack-24-hour-clock', seriesNumber: 1, title: 'Your acknowledgment and the 24-hour clock', step: 'confirmation', category: 'ordering', plannedMinutes: 3, status: 'in-review', audience: 'everyone',
-      description: 'The 24 hours to change an order start when your first confirmation arrives, and a revised confirmation does not restart them. See how to check your order before you send it and what to do the day the confirmation lands.',
-      apply: 'Find out which email address receives your order confirmations. On your next order, check your 2020 order report or PDF order form line by line before you send it, then compare it with the confirmation the same day and send every change in one reply.',
-      internalNote: 'Draft built (2:47). Factory has not confirmed the "changes after 24 hours are a courtesy until parts are cut" line or the four-day example. Shows only the Eclipse form.' }),
-  p({ id: 'reading-your-acknowledgment', seriesNumber: 2, title: 'Reading an acknowledgment against your 2020 report', step: 'confirmation', category: 'ordering', plannedMinutes: 5,
-      description: 'A line-by-line comparison of a real confirmation with the order that was sent, and where entry errors usually hide.' }),
-  p({ id: 'cover-sheet-governs', seriesNumber: 3, title: 'The cover sheet governs', step: 'send', category: 'ordering', plannedMinutes: 3, status: 'in-review', audience: 'everyone',
+  // ------------------------------------------------------------------------
+  // "Order Right the First Time": built December 2026, in review.
+  // ------------------------------------------------------------------------
+  p({ id: 'ack-24-hour-clock', series: 'Order Right the First Time', seriesNumber: 1, title: 'Your acknowledgment and the 24-hour clock', step: 'confirmation', category: 'ordering', seconds: 167, status: 'in-review', audience: 'everyone',
+      description: 'What the factory acknowledgment is, who should receive it, and how to use the window to make changes.',
+      retireWhenLive: 'acknowledgment-check',
+      internalNote: 'Teaches the old rule: "24 hours", and that later changes are a courtesy until parts are cut. The rule now taught is one business day, no reply needed when it is 100% correct, and no new changes after the window. Superseded by acknowledgment-check unless it is re-cut. Shows only the Eclipse form.' }),
+  p({ id: 'cover-sheet-governs', series: 'Order Right the First Time', seriesNumber: 2, title: 'The cover sheet governs', step: 'send', category: 'ordering', seconds: 158, status: 'in-review', audience: 'everyone',
       description: 'Order entry starts with the cover sheet, on Shiloh, Eclipse and Aspect alike. See which document the factory follows, why a PDF cover sheet should not travel with a 2020 report, and the two right ways to send an order.',
-      apply: 'Before you send your next order, read the selections at the top against what you sold. When the confirmation arrives, read the Header Options on page one the same day.',
-      internalNote: 'Draft built (2:41). To confirm with the factory: where the 2020 order form is found, and that "2020 report by itself" is how they want it sent. Worked example is an Eclipse order.' }),
-  p({ id: 'part-numbers-versus-notes', seriesNumber: 4, title: 'Part numbers versus notes', step: 'prepare', category: 'ordering', plannedMinutes: 2,
-      description: 'A part number describes one cabinet and a note can change it. How the two work together, and what happens when they disagree.',
-      internalNote: 'Overlaps video 19 (real dimensions 2020 hides). Decide whether to merge.' }),
-  p({ id: 'grain-direction', seriesNumber: 5, title: 'Grain direction on doors and panels', step: 'prepare', category: 'ordering', plannedMinutes: 3,
-      description: 'Horizontal and vertical grain door styles, and why every panel line should state the grain direction you want.' }),
-  p({ id: 'clean-order-package', seriesNumber: 6, title: 'Sending a clean order package', step: 'send', category: 'ordering', plannedMinutes: 3, audience: 'everyone',
-      description: 'One package, an order form every time, and only the appliance pages that apply.' }),
-  p({ id: 'modification-charges', seriesNumber: 7, title: 'Modification charges', step: 'quote', category: 'ordering', plannedMinutes: 4,
-      description: 'How size changes, finished interiors and color matches are charged, and where to enter them in 2020.',
-      internalNote: 'Charge percentages were explained differently across sessions. Confirm one version with WW before scripting.' }),
-  p({ id: '2020-notes-that-print', seriesNumber: 8, title: '2020 notes that actually print', step: 'prepare', category: 'software', plannedMinutes: 3,
-      description: 'Which notes and attributes reach the WW order report, and how to check the report before you submit.' }),
-  // Appliances
+      apply: 'Before you send your next order, read the selections at the top against what you sold. When the acknowledgment arrives, read the Header Options on page one the same day.',
+      internalNote: 'Says "24 hours from the first confirmation"; change to one business day. To confirm with the factory: where the 2020 order form is found, and that the 2020 report is sent by itself.' }),
+  p({ id: 'notes-override-part-number', series: 'Order Right the First Time', seriesNumber: 3, title: 'Your notes override the part number', step: 'prepare', category: 'ordering', seconds: 142, status: 'in-review',
+      description: 'A 30 inch wall cabinet is built 30 1/2 inches tall, and a size written in a note changes the cabinet. When to write a size on a line, and when to leave the part number alone.',
+      internalNote: 'Says "24 hours" on screen and in narration; change to one business day. States a true-30 exception for Eclipse and Aspect refrigerator wall cabinets that toe-kick-4-inches does not mention.' }),
+  p({ id: 'grain-direction-on-panels', series: 'Order Right the First Time', seriesNumber: 4, title: 'Grain direction on panels', step: 'prepare', category: 'ordering', seconds: 133, status: 'in-review',
+      description: 'The door grain setting covers doors, drawer fronts and decorative door end panels. Every other panel needs its own grain note, with real dimensions.',
+      internalNote: 'Says "24 hours" on screen and in narration; change to one business day. The printed rule is confirmed for Eclipse only. Where the note goes in 2020 still needs confirming.' }),
+  p({ id: 'send-one-clean-order', series: 'Order Right the First Time', seriesNumber: 5, title: 'Send one clean order', step: 'send', category: 'ordering', seconds: 123, status: 'in-review', audience: 'everyone',
+      description: 'One project, sent once, marked "Ship together", with one cutout form and one spec page for each appliance.',
+      internalNote: 'CONFLICT with one-catalog-per-finish and submit-your-order: this says one project is one order; those say one order per catalog, each with its own PO. Settle the wording before any of the three goes live. Also says "24 hours"; change to one business day.' }),
+
+  // ------------------------------------------------------------------------
+  // "2020 for WW": built December 2026 from the 2020 training sessions, in review.
+  // ------------------------------------------------------------------------
+  p({ id: 'how-to-change-a-cabinet-size', series: '2020 for WW', seriesNumber: 1, title: 'How to properly change a cabinet size and get the price accurate', step: 'quote', category: 'software', seconds: 168, status: 'in-review',
+      description: 'Typing a size on the General tab changes the drawing but not the price. Change sizes in Add-Ons so the modification charge reaches your quote.',
+      internalNote: 'Charge percentages (30% and 50%) and the Eclipse no-charge width allowance are not yet confirmed with the factory. The two statements of the 30/50 rule in the narration do not quite agree. Names a dollar figure from a real job.' }),
+  p({ id: 'check-your-ww-order-report', series: '2020 for WW', seriesNumber: 2, title: 'Check your WW order report before you quote', step: 'quote', category: 'software', seconds: 113, status: 'in-review',
+      description: 'Read the order report line by line against your drawing before you quote. A size change with no charge line under it is a charge missing from your price.',
+      internalNote: 'Shows real list prices and cabinet codes from a real order. The other series removes prices.' }),
+  p({ id: 'finished-ends-and-end-panels', series: '2020 for WW', seriesNumber: 3, title: 'Finished ends and end panels', step: 'prepare', category: 'software', seconds: 107, status: 'in-review',
+      description: 'The factory finishes only the ends you call out. How to call out each end, add a door end, and size the end panel when the cabinet size changes.',
+      internalNote: 'Shows real list prices. Does not cover Eclipse laminates, which work differently.' }),
+  p({ id: 'notes-that-print', series: '2020 for WW', seriesNumber: 4, title: 'Notes that print', step: 'prepare', category: 'software', seconds: 100, status: 'in-review',
+      description: 'Use a modification when 2020 has one, and keep notes for what a modification cannot say. Write each note on the item it applies to, so it reads only one way.',
+      internalNote: 'Shows a dealer\u2019s real note word for word. Replace it with an invented example before this goes live.' }),
+  p({ id: 'one-catalog-per-finish', series: '2020 for WW', seriesNumber: 5, title: 'One catalog per finish', step: 'prepare', category: 'software', seconds: 100, status: 'in-review',
+      description: 'A second finish, door, species, drawer guide or interior is a second catalog and a second order. How to see and move items between catalogs.',
+      internalNote: 'CONFLICT with send-one-clean-order (see that entry). Screens are from older catalog versions.' }),
+  p({ id: 'standard-depths-at-no-charge', series: '2020 for WW', seriesNumber: 6, title: 'Standard depths at no charge', step: 'quote', category: 'software', seconds: 98, status: 'in-review',
+      description: 'A standard depth costs nothing when you pick it in Add-Ons. Typing the depth on the General tab does not count.',
+      internalNote: 'Every screen is Eclipse. Tall cabinets and the Shiloh inset-only depth are not covered.' }),
+  p({ id: 'half-depth-shelves-and-rollouts', series: '2020 for WW', seriesNumber: 7, title: 'Half-depth shelves and rollouts', step: 'quote', category: 'software', seconds: 90, status: 'in-review',
+      description: 'Base and tall cabinets come with half-depth shelves unless the spec book says otherwise. How to add full-depth shelves, and what to know about rollouts in deep cabinets.',
+      internalNote: 'Shows a real list price on the report line.' }),
+  p({ id: 'toe-kick-4-inches', series: '2020 for WW', seriesNumber: 8, title: 'Toe kick: 4 inches, not 4 1/2', step: 'sell-and-spec', category: 'software', seconds: 100, status: 'in-review',
+      description: 'The toe space is 4 inches and the box is 30 1/2. A 30 inch wall cabinet is 30 1/2 inches tall. Plan heights, stacks and crown from those numbers.',
+      internalNote: 'Says the 30 1/2 rule holds on all three lines with no exception; notes-override-part-number names one.' }),
+  p({ id: 'acknowledgment-check', series: '2020 for WW', seriesNumber: 9, title: 'The acknowledgment: one business day to check', step: 'confirmation', category: 'ordering', seconds: 99, status: 'in-review', audience: 'everyone',
+      description: 'Check every acknowledgment against your order within one business day of the email. Header first, then every line. Reply only if something needs to change.',
+      internalNote: 'This is the version with the current rule. Shows real codes and list prices.' }),
+  p({ id: 'oversized-panels-scribe-to-the-wall', series: '2020 for WW', seriesNumber: 10, title: 'Oversized panels: scribe to the wall', step: 'prepare', category: 'software', seconds: 108, status: 'in-review',
+      description: 'Order the end panel bigger than the cabinet and cut it to fit on site. Which panel to use on a face frame line and on Eclipse.',
+      internalNote: 'The face frame method was described for Shiloh only and extended to Aspect; confirm. Shows spec book prices per square inch.' }),
+  p({ id: 'fillers-and-trimming', series: '2020 for WW', seriesNumber: 11, title: 'Fillers and trimming', step: 'prepare', category: 'software', seconds: 99, status: 'in-review',
+      description: 'Draw the filler at the size it will be after trimming, so the drawing matches the kitchen. What to do when a filler will not trim.',
+      internalNote: 'OPEN: does a trimmed size on the order make the factory cut the filler and charge for it? Confirm before this goes live.' }),
+  p({ id: 'custom-quotes', series: '2020 for WW', seriesNumber: 12, title: 'Custom quotes: when 2020 cannot price it', step: 'quote', category: 'software', seconds: 122, status: 'in-review',
+      description: 'If it is not a standard modification, get a custom quote before you quote your client. One worksheet and one drawing for each special cabinet.',
+      internalNote: 'Says "email it to the quotes desk" without the address.' }),
+  p({ id: 'submit-your-order', series: '2020 for WW', seriesNumber: 13, title: 'Submit your order', step: 'send', category: 'software', seconds: 103, status: 'in-review',
+      description: 'One order form per catalog, each with its own PO, plus the cutout forms and appliance specifications, all sent together.',
+      internalNote: 'CONFLICT with send-one-clean-order (see that entry). Does not say where to send the order or mention "Ship together". Does not cover installing the order form plugin.' }),
+
+  // ------------------------------------------------------------------------
+  // Still to make. Numbers are from the December 2026 plan.
+  // ------------------------------------------------------------------------
   p({ id: 'appliance-cutout-form', seriesNumber: 9, title: 'The appliance cutout form, start to finish', step: 'prepare', category: 'product', plannedMinutes: 5,
       description: 'Verify the appliance spec sheet, fill in the cutout form and send it with the order.' }),
   p({ id: 'panel-ready-appliances', seriesNumber: 10, title: 'Panel-ready appliances and five-piece doors', step: 'prepare', category: 'product', plannedMinutes: 3,
@@ -168,41 +212,29 @@ const series: HubVideo[] = [
   p({ id: 'samples', seriesNumber: 18, title: 'Samples', step: 'sell-and-spec', category: 'getting-started', plannedMinutes: 2, audience: 'dealers',
       description: 'How to order samples, how long they take, and keeping stock of your most-sold colors.' }),
   // From Gillian's trainings
-  p({ id: 'real-dimensions', seriesNumber: 19, title: 'Real dimensions 2020 hides', step: 'prepare', category: 'software', plannedMinutes: 3,
-      description: 'The actual built height, depth and toe dimensions behind the nominal sizes you see in 2020.',
-      internalNote: 'Overlaps video 4. Decide whether to merge.' }),
-  p({ id: 'finished-ends', seriesNumber: 20, title: 'Finished ends: Shiloh versus Eclipse', step: 'sell-and-spec', category: 'product', plannedMinutes: 4,
-      description: 'How finished ends are built on each line, what ships loose, and what an upgrade changes about your finished parts.' }),
   p({ id: 'portal-setup', seriesNumber: 21, title: 'Portal setup and the acknowledgment inbox', step: 'start', category: 'getting-started', plannedMinutes: 3, audience: 'dealers',
       description: 'Admins, power users, and why a shared orders address should receive your confirmations.' }),
-  p({ id: 'one-catalog-per-finish', seriesNumber: 22, title: 'One catalog per finish, one order per catalog', step: 'prepare', category: 'software', plannedMinutes: 3,
-      description: 'Using catalog copies for jobs with more than one finish or door style.' }),
-  p({ id: 'self-check-before-you-send', seriesNumber: 23, title: 'The self-check before you send', step: 'send', category: 'ordering', plannedMinutes: 3,
-      description: 'Line numbers on the drawings, then drawings and order side by side, with a second person checking.' }),
   p({ id: 'orders-or-customer-service', seriesNumber: 24, title: 'Orders or customer service: which address', step: 'send', category: 'ordering', plannedMinutes: 2, audience: 'everyone',
       description: 'What goes to the factory orders address and what goes to customer service.' }),
   p({ id: 'setting-up-2020', seriesNumber: 25, title: 'Setting up 2020 for WW', step: 'prepare', category: 'software', plannedMinutes: 4,
       description: 'Catalogs, the order report, file recovery and placement settings.' }),
   p({ id: 'interactive-spec-book', seriesNumber: 26, title: 'Finding anything in the interactive spec book', step: 'prepare', category: 'software', plannedMinutes: 3,
       description: 'Where modifications live, the change log, and searching with the factory\u2019s own terms.' }),
-  p({ id: 'oversize-and-scribe', seriesNumber: 27, title: 'Oversize and scribe', step: 'prepare', category: 'product', plannedMinutes: 3,
-      description: 'Ordering exposed panels and refrigerator surrounds large so they can be cut to fit on site.' }),
   p({ id: 'toe-kicks-islands-fillers', seriesNumber: 28, title: 'Toe kicks, islands and fillers', step: 'prepare', category: 'product', plannedMinutes: 4,
-      description: 'Flush and removable toes, wrapping corners, and which face of a filler is finished.' }),
+      description: 'Flush and removable toes, wrapping corners, and which face of a filler is finished.',
+      internalNote: "Toe kicks are covered by 'toe-kick-4-inches' and fillers by 'fillers-and-trimming'. What is left for this one is islands and wrapping corners." }),
   p({ id: 'blind-corners', seriesNumber: 29, title: 'Blind corners', step: 'prepare', category: 'product', plannedMinutes: 3,
       description: 'How far to pull a blind cabinet, filling the blind, and the door options.' }),
   p({ id: 'standard-and-not', seriesNumber: 30, title: 'What is standard and what is not', step: 'sell-and-spec', category: 'product', plannedMinutes: 3,
       description: 'Shelves, rollouts, hardware and other items people assume are included.',
-      internalNote: 'LED prep is unresolved with the factory. Leave it out until confirmed.' }),
+      internalNote: "Half-depth shelves are covered by 'half-depth-shelves-and-rollouts'. LED prep is unresolved with the factory; leave it out until confirmed." }),
   p({ id: 'species-finish-laminate', seriesNumber: 31, title: 'Species, finish and laminate', step: 'sell-and-spec', category: 'product', plannedMinutes: 3,
       description: 'How species, paint, glaze and laminate selections relate, and which combinations are not available.' }),
   p({ id: 'edge-profiles', seriesNumber: 32, title: 'Edge profiles', step: 'sell-and-spec', category: 'product', plannedMinutes: 2,
       description: 'Which edge profile applies to paint, inset and laminate.' }),
   p({ id: 'cheapest-way-to-hit-a-size', seriesNumber: 33, title: 'The cheapest way to hit a size', step: 'quote', category: 'product', plannedMinutes: 3,
       description: 'Standard depths, sizing down, and width allowances that get the cabinet you need without paying more than necessary.',
-      internalNote: 'Depends on the charge rules still to be confirmed with WW.' }),
-  p({ id: 'custom-quotes-pricing-by-hand', seriesNumber: 34, title: 'Custom quotes, and pricing by hand', step: 'quote', category: 'ordering', plannedMinutes: 4,
-      description: 'When a custom quote is needed and what to send, plus the order of markups for dealers not on 2020.' }),
+      internalNote: "'standard-depths-at-no-charge' and 'how-to-change-a-cabinet-size' cover most of this. Decide whether it is still needed." }),
   p({ id: 'which-line-for-which-job', seriesNumber: 35, title: 'Which line for which job', step: 'sell-and-spec', category: 'product', plannedMinutes: 3, audience: 'everyone',
       description: 'Where Aspect, Eclipse, Shiloh and Nevara each fit.' }),
   p({ id: 'what-to-send-before-you-quote', seriesNumber: 36, title: 'What to send your rep before you quote', step: 'quote', category: 'ordering', plannedMinutes: 2,

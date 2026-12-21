@@ -15,7 +15,7 @@ const { videos } = Astro.props;
     <li data-cat={v.category} data-search={`${v.title} ${v.description} ${categoryLabels[v.category]}`.toLowerCase()}>
       <strong>{v.title}</strong>
       <span class="state">{v.status === 'in-review' ? 'In review' : 'In production'} · {durationLabel(v)}</span>
-      <span class="desc">{v.description}</span>
+      <span class="desc">{v.series && <em>{v.series}{v.seriesNumber ? `, video ${v.seriesNumber}` : ''}. </em>}{v.description}</span>
     </li>
   ))}
 </ul>
