@@ -9,6 +9,32 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Nevara is dealer-only (Dec 2026). The two Nevara posts left the public site;
+# their old addresses go to the Playbook. force = true so a stale file never wins.
+[[redirects]]
+  from = "/playbook/nevara-cabinets-launch-2026"
+  to = "/playbook/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/playbook/nevara-cabinets-launch-2026/"
+  to = "/playbook/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/playbook/nevara-cabinetry"
+  to = "/playbook/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/playbook/nevara-cabinetry/"
+  to = "/playbook/"
+  status = 301
+  force = true
+
 # Consolidate the two "how to become a kitchen cabinet dealer" pages into the guide.
 # The playbook post was generic and split ranking signals with the dealer guide.
 # force = true so the rule wins even if a stale /playbook/... file is ever deployed.
@@ -165,8 +191,9 @@
 
 [[redirects]]
   from = "/thekitchendealerplaybook/nevara-cabinetry-by-ww-wood"
-  to = "/playbook/nevara-cabinetry/"
+  to = "/playbook/"
   status = 301
+  force = true
 
 [[redirects]]
   from = "/thekitchendealerplaybook/why-dealers-are-turning-to-custom-paint-with-sherwin-williams-colors"

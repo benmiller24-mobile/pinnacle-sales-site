@@ -69,7 +69,7 @@ export const blogPosts = [
   {
     slug: 'ww-wood-dealer-resources-portal',
     title: "W.W. Wood Dealer Resources: Portal Access, Current Catalogs, and the New Shiloh Brochure",
-    excerpt: "Where current Shiloh, Eclipse, Aspect, and Nevara catalogs, spec books, and brochures live; how Portal access works for your team; how to order the new Shiloh brochure; and how W.W. Wood counts lead time.",
+    excerpt: "Where current Shiloh, Eclipse, and Aspect catalogs, spec books, and brochures live; how Portal access works for your team; how to order the new Shiloh brochure; and how W.W. Wood counts lead time.",
     author: 'Ben Miller',
     date: '2026-08-04',
     category: 'Showroom Tools',
@@ -261,16 +261,6 @@ export const blogPosts = [
     image: '/images/blog/5blox-shiloh-eclipse-yosemite-brown-display/listing-card.webp'
   },
   {
-    slug: 'nevara-cabinets-launch-2026',
-    title: "Nevara Cabinets Officially Launches: Frameless All-Plywood at a Lower Price Point",
-    excerpt: "Nevara formally launched March 27, 2026: frameless all-plywood construction, a streamlined SKU offering, an estimated 3–4 week lead time, and a dedicated Nevara multiplier with the v2.0 price book.",
-    author: 'Ben Miller',
-    date: '2026-03-27',
-    category: 'Product Updates',
-    image: '/images/blog/nevara-cabinets-launch-2026/listing-card.webp',
-    recommended: true
-  },
-  {
     slug: 'top-10-finishes-species-2026',
     title: "What Clients Are Ordering: W.W. Wood's Top 10 Finishes and Species for 2026",
     excerpt: "Walnut Natural is the #1 finish, whites hold four of the top five, and Rift White Oak takes three spots. W.W. Wood's February 2026 Top 10 lists — and how to use them to plan your sample wall.",
@@ -390,15 +380,6 @@ export const blogPosts = [
     date: '2025-07-23',
     category: 'Product Updates',
     image: '/images/blog/slatted-wood-series.webp'
-  },
-  {
-    slug: 'nevara-cabinetry',
-    title: 'Nevara Cabinetry by WW Wood: Premium Plywood at Value Pricing',
-    excerpt: 'Nevara sits about 50% below Eclipse while still boasting full ¾" plywood construction and soft-close performance.',
-    author: 'Ben Miller',
-    date: '2025-07-22',
-    category: 'Product Updates',
-    image: '/images/blog/nevara-white-kitchen.webp'
   },
   {
     slug: 'custom-paint-sherwin-williams',

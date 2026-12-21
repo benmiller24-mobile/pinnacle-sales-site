@@ -49,10 +49,13 @@ const heroVideoSchema = {
   <div class="hero-overlay"></div>
   <div class="hero-content">
     <h4 class="hero-tagline">Connect | Collaborate | Create</h4>
-    <h1>Premium Kitchen & Bath Cabinetry for Dealers Across 10 Western US States</h1>
-    <p>Pinnacle Sales is the leading Manufacturer's Representative to the Kitchen and Bath Industry, serving Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Utah, and Washington. We connect kitchen and bath dealers with premium brands including <a href="/brands/shiloh-cabinetry/">Shiloh Cabinetry</a>, <a href="/brands/eclipse-cabinetry/">Eclipse Cabinetry</a>, <a href="/brands/aspect-cabinetry/">Aspect Cabinetry</a>, <a href="/brands/pronorm-german-kitchens/">Pronorm German Kitchens</a>, <a href="/brands/vistora-closets/">Vistora Closets</a>, and <a href="/brands/us-stone-group/">US Stone Group</a> luxury surfaces — backed by industry expertise since 2001, hands-on sales training, and showroom support.</p>
-    <a href="/become-a-dealer/" class="btn btn-white">Become a Dealer</a>
-    <p class="hero-shiloh">Leaving Cabinetworks, MasterBrand, or a local shop? <a href="tel:+14809939224" aria-label="Call Pinnacle Sales at 480-993-9224">Call us</a>.</p>
+    <h1>Cabinet Lines and Hands-On Rep Support for Western Kitchen Dealers</h1>
+    <p><a href="/brands/shiloh-cabinetry/">Shiloh</a>, <a href="/brands/eclipse-cabinetry/">Eclipse</a>, <a href="/brands/aspect-cabinetry/">Aspect</a>, <a href="/brands/vistora-closets/">Vistora</a> and <a href="/brands/us-stone-group/">US Stone</a> across 10 Western states, plus <a href="/brands/pronorm-german-kitchens/">Pronorm German kitchens</a> nationwide. Training, design help and showroom support from reps who visit your floor.</p>
+    <div class="hero-buttons">
+      <a href="/become-a-dealer/#territory-check" class="btn btn-white">See What’s Open Near You</a>
+      <a href="/brands/" class="btn btn-ghost-white">Explore the Brands</a>
+    </div>
+    <p class="hero-shiloh">Serving 125+ dealers in 10 Western states since 2001. Pronorm available nationwide.</p>
     <p class="hero-routes">
       <a href="/contact/?subject=homeowner">Homeowner or designer? Find a local dealer &rarr;</a>
       <a href="/brands/us-stone-group/">Buying stone? Slabs &amp; containers &rarr;</a>
@@ -583,4 +586,7 @@ const heroVideoSchema = {
   .hero-routes a { color: rgba(255,255,255,0.85); text-underline-offset: 3px; }
   .hero-routes a:hover { color: #fff; opacity: 1; }
   .hero-shiloh a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
+  .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-ghost-white { background: transparent; color: #fff; border: 1px solid #fff; }
+  .btn-ghost-white:hover { background: #fff; color: var(--color-black); opacity: 1; }
 </style>
