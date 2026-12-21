@@ -18,6 +18,18 @@ export interface HubLink {
   note?: string;
 }
 
+/** A piece of an older page (see fragment() in src/lib/dealerHub.ts). */
+export interface Piece {
+  from: string;
+  kind: 'section' | 'item' | 'lesson' | 'tool';
+  match: string;
+  title?: string;
+  intro?: string;
+}
+const item = (match: string): Piece => ({ from: 'ordering', kind: 'item', match });
+const section = (from: string, match: string): Piece => ({ from, kind: 'section', match });
+const lesson = (match: string): Piece => ({ from: 'project-workflows', kind: 'lesson', match });
+
 export interface Step {
   id: StepId;
   /** 0 for "start", 1-7 for the order steps. */
@@ -31,6 +43,12 @@ export interface Step {
   intro: string;
   /** Forms and downloads used at this step. */
   forms: HubLink[];
+  /** How to do this step: pieces of the earlier procedure pages, shown in order. */
+  procedure?: Piece[];
+  /** Practice lessons for this step. */
+  practice?: Piece[];
+  /** Older pages whose interactive tools this step needs (their scripts are loaded). */
+  tools?: string[];
   /** Existing hub pages that go deeper on this step. */
   reference: HubLink[];
   /** Call to action at the foot of the step page. */
@@ -63,7 +81,6 @@ export const steps: Step[] = [
       { label: 'Activation Plan', href: '/dealer-hub/activation/', note: 'Twelve steps, with your rep alongside you.' },
       { label: 'Dealer Onboarding Checklist', href: '/dealer-hub/onboarding/', note: 'Account setup, samples and first-order workflow.' },
       { label: 'New Designer Onboarding', href: '/dealer-hub/designer-onboarding/', note: 'Five-phase roadmap for new designers.' },
-      { label: 'Training & Resources', href: '/dealer-hub/training/', note: 'Request a live session for your team.' },
     ],
     cta: { label: 'Request a training session', href: '/dealer-hub/submit/?type=zoom-training' },
   },
@@ -75,6 +92,7 @@ export const steps: Step[] = [
     summary: 'Pick the right line, species, finish and construction, and set the right expectations with your customer.',
     intro:
       'Choose the line that fits the job, then settle species, finish, door style and construction before you price anything. The videos here cover what each choice looks like once it is built, so your customer knows what to expect.',
+    practice: [lesson('wood-variation')],
     forms: [
       { label: 'Order samples', href: '/dealer-hub/order-samples/', note: 'Pick the right sample form for your request.' },
     ],
@@ -94,12 +112,11 @@ export const steps: Step[] = [
     summary: 'Price the job correctly the first time: modification charges, sizing choices and custom quotes.',
     intro:
       'Price the job from your design, with modification charges and custom items included, so the number you give your customer holds when the order is placed.',
+    procedure: [item('Custom Quotes'), section('training-2020-prokitchen', 'Quoting Workflow')],
     forms: [
       { label: 'Custom quote worksheet (PDF)', href: '/downloads/custom-quote-worksheet-form.pdf' },
     ],
     reference: [
-      { label: 'Ordering SOPs', href: '/dealer-hub/ordering/', note: 'Quoting through delivery for every brand.' },
-      { label: '2020 / ProKitchen training', href: '/dealer-hub/training-2020-prokitchen/' },
     ],
     cta: { label: 'Request a design review', href: '/dealer-hub/submit/?type=design-review' },
   },
@@ -111,12 +128,28 @@ export const steps: Step[] = [
     summary: 'Build the order in 2020 or on the PDF order form so every line says exactly what you want built.',
     intro:
       'Turn the approved design into an order. Most orders are built in 2020 and sent as an order report; dealers who do not use 2020 use the PDF order form. Either way, each line and note should describe exactly what you want built.',
+    procedure: [
+      item('Design & Specification'),
+      item('Complete the Cover Sheet & Standard Order Form'),
+      {
+        from: 'ordering',
+        kind: 'tool',
+        match: 'order-form-selector',
+        title: 'Which order form do I use?',
+        intro: 'Answer a few quick questions about your order and this tool tells you which form you need.',
+      },
+      item('Appliance Specs & Cutout Sheets'),
+      section('training-2020-prokitchen', 'Getting Started'),
+      section('training-2020-prokitchen', 'Catalog Setup'),
+      section('training-2020-prokitchen', 'Common Errors & How to Avoid Them'),
+      section('training-2020-prokitchen', 'Tips & Best Practices'),
+    ],
+    tools: ['ordering'],
     forms: [
       ...orderForms,
       { label: 'Appliance cutout sheets', href: '/dealer-hub/downloads/', note: 'All cutout specs by line, in Forms & Downloads.' },
     ],
     reference: [
-      { label: '2020 / ProKitchen training', href: '/dealer-hub/training-2020-prokitchen/' },
       { label: 'Product training', href: '/dealer-hub/training-product-deep-dive/' },
       { label: 'Forms & Downloads', href: '/dealer-hub/downloads/' },
     ],
@@ -130,10 +163,9 @@ export const steps: Step[] = [
     summary: 'Check the order against what you sold, then send one clean package to the right address.',
     intro:
       'Before the order leaves your desk, read it against what you sold. Then send one complete package. On your first few orders, send it to us for a check before it goes to the factory.',
+    procedure: [item('Review your first orders together'), item('Submit Order to WW Wood')],
     forms: orderForms,
     reference: [
-      { label: 'Ordering SOPs', href: '/dealer-hub/ordering/' },
-      { label: 'Project Workflows', href: '/dealer-hub/project-workflows/' },
     ],
     cta: { label: 'Request an order check', href: '/dealer-hub/submit/?type=order-check' },
   },
@@ -145,10 +177,10 @@ export const steps: Step[] = [
     summary: 'Read the factory confirmation the day it arrives. Your window to make changes starts then.',
     intro:
       'The factory sends a confirmation once your order is entered. Read it the day it arrives and compare it with what you sent, because the window to make changes starts with that first confirmation.',
+    procedure: [item('Order Acknowledgment Review')],
+    practice: [lesson('acknowledgment')],
     forms: [],
     reference: [
-      { label: 'Check your factory acknowledgment', href: '/dealer-hub/project-workflows/#acknowledgment' },
-      { label: 'Ordering SOPs', href: '/dealer-hub/ordering/' },
     ],
     cta: { label: 'Request an order check', href: '/dealer-hub/submit/?type=order-check' },
   },
@@ -160,10 +192,10 @@ export const steps: Step[] = [
     summary: 'Ship dates, arrival, and what to do the day the truck shows up.',
     intro:
       'Know the difference between the ship date and the day the order reaches you, and check the delivery as soon as it arrives so any issue is reported with the details the service team needs.',
+    procedure: [item('Production & Tracking'), item('Delivery Inspection')],
+    practice: [lesson('delivery'), lesson('closeout')],
     forms: [],
     reference: [
-      { label: 'Handle a delivery issue', href: '/dealer-hub/project-workflows/#delivery' },
-      { label: 'Finish each kitchen with confidence', href: '/dealer-hub/project-workflows/#closeout' },
       { label: 'Support & Escalation', href: '/dealer-hub/support/' },
     ],
     cta: { label: 'Contact support', href: '/dealer-hub/support/' },
@@ -176,10 +208,9 @@ export const steps: Step[] = [
     summary: 'Parts, warranty requests and replacements: what to send so the first request is the only one.',
     intro:
       'When something is missing, damaged or not what you expected, a complete first request is the fastest way to a fix. These videos show what to include and who to send it to.',
+    practice: [lesson('parts')],
     forms: warrantyForms,
     reference: [
-      { label: 'Keep a parts request moving', href: '/dealer-hub/project-workflows/#parts' },
-      { label: 'Talk through natural wood variation', href: '/dealer-hub/project-workflows/#wood-variation' },
       { label: 'Support & Escalation', href: '/dealer-hub/support/', note: 'Who to contact for each kind of issue.' },
       { label: 'FAQ', href: '/dealer-hub/faq/' },
     ],

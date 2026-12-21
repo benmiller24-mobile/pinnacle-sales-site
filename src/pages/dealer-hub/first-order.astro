@@ -52,7 +52,8 @@ const liveIds = path.filter((v) => v.status === 'live').map((v) => v.id);
       var progress = document.getElementById('path-progress');
       var ids = (progress.getAttribute('data-ids') || '').split(',').filter(Boolean);
       if (!ids.length) return;
-      function paint(watched) {
+      function paint(state) {
+        var watched = (state && state.watched) || {};
         var done = 0;
         ids.forEach(function (id) {
           var item = document.querySelector('[data-path-video="' + id + '"]');
@@ -60,10 +61,13 @@ const liveIds = path.filter((v) => v.status === 'live').map((v) => v.id);
           if (item) item.classList.toggle('done', seen);
           if (seen) done++;
         });
-        progress.textContent = done + ' of ' + ids.length + ' watched on this device.';
+        var finished = state && state.firstOrder && state.firstOrder.completedAt;
+        progress.textContent = finished
+          ? 'All six watched. Your rep has been told you are ready for your first order review.'
+          : done + ' of ' + ids.length + ' watched.';
       }
-      document.addEventListener('hub:watched', function (event) { paint(event.detail || {}); });
-      paint(window.pinnacleHubWatched ? window.pinnacleHubWatched() : {});
+      document.addEventListener('hub:watched', function (event) { paint(event.detail); });
+      paint(window.pinnacleHubProgress ? window.pinnacleHubProgress() : null);
     })();
   </script>
 </DealerHubLayout>

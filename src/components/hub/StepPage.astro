@@ -6,6 +6,7 @@ import VideoCard from './VideoCard.astro';
 import UpcomingList from './UpcomingList.astro';
 import { orderSteps, stepHref, type Step } from '../../data/dealerHub/steps';
 import { videosForStep } from '../../data/dealerHub/videos';
+import { fragment, assetsFor } from '../../lib/dealerHub';
 
 export interface Props {
   step: Step;
@@ -18,12 +19,20 @@ const ready = all
   .sort((a, b) => Number(Boolean(b.firstOrder)) - Number(Boolean(a.firstOrder)) || (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
 const upcoming = all.filter((v) => v.status !== 'live').sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
 
+const procedure = (step.procedure ?? []).map(fragment);
+const practice = (step.practice ?? []).map(fragment);
+const assets = assetsFor([...procedure, ...practice].map((f) => f.source.slug), step.tools);
+
 const index = orderSteps.findIndex((s) => s.id === step.id);
 const previous = index > 0 ? orderSteps[index - 1] : undefined;
 const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1] : step.number === 0 ? orderSteps[0] : undefined;
 ---
 
 <DealerHubLayout title={step.title} description={step.summary}>
+  <Fragment slot="head">
+    {assets.stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
+    {assets.styles.map((css) => <style is:inline set:html={css}></style>)}
+  </Fragment>
   <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › {step.number > 0 ? 'Your order, step by step' : 'Start here'}</p>
   <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number} of ${orderSteps.length}` : 'Start here'}</p>
   <h1>{step.title}</h1>
@@ -45,6 +54,35 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
       <p class="hub-section-note">{ready.length} {ready.length === 1 ? 'video' : 'videos'} for this step.</p>
       <div class="video-grid">
         {ready.map((v) => <VideoCard video={v} cta={step.cta} />)}
+      </div>
+    </>
+  )}
+
+  {procedure.length > 0 && (
+    <>
+      <h2 class="hub-section" id="how">How to do it</h2>
+      <div class="hub-procedure">
+        {procedure.map((piece) => (
+          <section class="hub-piece">
+            <h3>{piece.title}</h3>
+            <Fragment set:html={piece.html} />
+          </section>
+        ))}
+      </div>
+    </>
+  )}
+
+  {practice.length > 0 && (
+    <>
+      <h2 class="hub-section" id="practice">Practice</h2>
+      <p class="hub-section-note">Walk through these with your team. The sample jobs are fictional; use the current factory guidance for your real projects.</p>
+      <div class="hub-procedure">
+        {practice.map((piece) => (
+          <section class="hub-piece practice-lesson">
+            <h3>{piece.title}</h3>
+            <Fragment set:html={piece.html} />
+          </section>
+        ))}
       </div>
     </>
   )}
@@ -90,4 +128,5 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
     {' '}
     {next && <a class="hub-button secondary" href={stepHref(next.id)}>{next.number}. {next.short} →</a>}
   </p>
+  <Fragment slot="scripts" set:html={assets.scripts} />
 </DealerHubLayout>

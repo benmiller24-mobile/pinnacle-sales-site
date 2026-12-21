@@ -11,6 +11,91 @@
 
 # Nevara is dealer-only (Dec 2026). The two Nevara posts left the public site;
 # their old addresses go to the Playbook. force = true so a stale file never wins.
+# Dealer hub pages folded into the step pages (December 2026 rebuild).
+[[redirects]]
+  from = "/dealer-hub/ordering/"
+  to = "/dealer-hub/order/send/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/ordering"
+  to = "/dealer-hub/order/send/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/project-workflows/"
+  to = "/dealer-hub/order/confirmation/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/project-workflows"
+  to = "/dealer-hub/order/confirmation/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/training/"
+  to = "/dealer-hub/start/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/training"
+  to = "/dealer-hub/start/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/training-2020-prokitchen/"
+  to = "/dealer-hub/order/prepare/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/training-2020-prokitchen"
+  to = "/dealer-hub/order/prepare/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/order-packet/"
+  to = "/dealer-hub/order/prepare/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/order-packet"
+  to = "/dealer-hub/order/prepare/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/kitchen-cycles/"
+  to = "/dealer-hub/activation/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/kitchen-cycles"
+  to = "/dealer-hub/activation/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/current-guidance/"
+  to = "/dealer-hub/downloads/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/dealer-hub/current-guidance"
+  to = "/dealer-hub/downloads/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/playbook/nevara-cabinets-launch-2026"
   to = "/playbook/"

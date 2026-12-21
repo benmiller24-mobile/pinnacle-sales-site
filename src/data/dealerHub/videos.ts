@@ -1,8 +1,9 @@
 // Single source for every dealer hub video.
 //
 // TO ADD A FINISHED VIDEO
-//   1. Put the MP4 in public/videos/, the captions in public/videos/captions/ and a
-//      poster JPG in public/videos/posters/.
+//   1. Put the MP4, captions (.vtt) and poster JPG in public/dealer-hub/media/.
+//      Everything under /dealer-hub/ is served only to signed-in dealers, so training
+//      videos that show order documents belong there, not in public/videos/.
 //   2. Find its entry in `series` below and set status: 'live', then fill in
 //      file, captions, poster, seconds and chapters.
 //   That is all. The video library, its own page, the step page it belongs to, the
@@ -12,6 +13,8 @@
 // designers and this repository is readable by anyone, so they live elsewhere.
 
 import existing from './existingVideos.json';
+// The six videos to watch before a first order. Also read by the progress function.
+import firstOrderIds from './firstOrder.json';
 import type { StepId } from './steps';
 
 export type VideoStatus = 'live' | 'in-review' | 'planned';
@@ -63,7 +66,7 @@ export const SHOW_IN_PRODUCTION = true;
 
 const placement: Record<string, Partial<HubVideo>> = {
   'how-to-fill-out-shiloh-cabinetry-cover-sheet': {
-    step: 'send',
+    step: 'prepare',
     retireWhenLive: 'cover-sheet-governs',
     internalNote:
       'Recorded December 2023. Never mentions that the PDF cover sheet must not be sent with a 2020 report, which is the error "The cover sheet governs" teaches. Retires automatically when that video goes live.',
@@ -109,26 +112,31 @@ const existingVideos: HubVideo[] = (existing as any[]).map((v) => ({
 // ---------------------------------------------------------------------------
 
 type Planned = Omit<HubVideo, 'status' | 'audience'> & { status?: VideoStatus; audience?: Audience };
-const p = (v: Planned): HubVideo => ({ status: 'planned', audience: 'designers', ...v });
+const p = (v: Planned): HubVideo => ({
+  status: 'planned',
+  audience: 'designers',
+  ...v,
+  firstOrder: (firstOrderIds as string[]).includes(v.id),
+});
 
 const series: HubVideo[] = [
   // Ordering
-  p({ id: 'ack-24-hour-clock', seriesNumber: 1, title: 'Your acknowledgment and the 24-hour clock', step: 'confirmation', category: 'ordering', firstOrder: true, plannedMinutes: 3, status: 'in-review', audience: 'everyone',
+  p({ id: 'ack-24-hour-clock', seriesNumber: 1, title: 'Your acknowledgment and the 24-hour clock', step: 'confirmation', category: 'ordering', plannedMinutes: 3, status: 'in-review', audience: 'everyone',
       description: 'The 24 hours to change an order start when your first confirmation arrives, and a revised confirmation does not restart them. See how to check your order before you send it and what to do the day the confirmation lands.',
       apply: 'Find out which email address receives your order confirmations. On your next order, check your 2020 order report or PDF order form line by line before you send it, then compare it with the confirmation the same day and send every change in one reply.',
       internalNote: 'Draft built (2:47). Factory has not confirmed the "changes after 24 hours are a courtesy until parts are cut" line or the four-day example. Shows only the Eclipse form.' }),
-  p({ id: 'reading-your-acknowledgment', seriesNumber: 2, title: 'Reading an acknowledgment against your 2020 report', step: 'confirmation', category: 'ordering', firstOrder: true, plannedMinutes: 5,
+  p({ id: 'reading-your-acknowledgment', seriesNumber: 2, title: 'Reading an acknowledgment against your 2020 report', step: 'confirmation', category: 'ordering', plannedMinutes: 5,
       description: 'A line-by-line comparison of a real confirmation with the order that was sent, and where entry errors usually hide.' }),
-  p({ id: 'cover-sheet-governs', seriesNumber: 3, title: 'The cover sheet governs', step: 'send', category: 'ordering', firstOrder: true, plannedMinutes: 3, status: 'in-review', audience: 'everyone',
+  p({ id: 'cover-sheet-governs', seriesNumber: 3, title: 'The cover sheet governs', step: 'send', category: 'ordering', plannedMinutes: 3, status: 'in-review', audience: 'everyone',
       description: 'Order entry starts with the cover sheet, on Shiloh, Eclipse and Aspect alike. See which document the factory follows, why a PDF cover sheet should not travel with a 2020 report, and the two right ways to send an order.',
       apply: 'Before you send your next order, read the selections at the top against what you sold. When the confirmation arrives, read the Header Options on page one the same day.',
       internalNote: 'Draft built (2:41). To confirm with the factory: where the 2020 order form is found, and that "2020 report by itself" is how they want it sent. Worked example is an Eclipse order.' }),
-  p({ id: 'part-numbers-versus-notes', seriesNumber: 4, title: 'Part numbers versus notes', step: 'prepare', category: 'ordering', firstOrder: true, plannedMinutes: 2,
+  p({ id: 'part-numbers-versus-notes', seriesNumber: 4, title: 'Part numbers versus notes', step: 'prepare', category: 'ordering', plannedMinutes: 2,
       description: 'A part number describes one cabinet and a note can change it. How the two work together, and what happens when they disagree.',
       internalNote: 'Overlaps video 19 (real dimensions 2020 hides). Decide whether to merge.' }),
-  p({ id: 'grain-direction', seriesNumber: 5, title: 'Grain direction on doors and panels', step: 'prepare', category: 'ordering', firstOrder: true, plannedMinutes: 3,
+  p({ id: 'grain-direction', seriesNumber: 5, title: 'Grain direction on doors and panels', step: 'prepare', category: 'ordering', plannedMinutes: 3,
       description: 'Horizontal and vertical grain door styles, and why every panel line should state the grain direction you want.' }),
-  p({ id: 'clean-order-package', seriesNumber: 6, title: 'Sending a clean order package', step: 'send', category: 'ordering', firstOrder: true, plannedMinutes: 3, audience: 'everyone',
+  p({ id: 'clean-order-package', seriesNumber: 6, title: 'Sending a clean order package', step: 'send', category: 'ordering', plannedMinutes: 3, audience: 'everyone',
       description: 'One package, an order form every time, and only the appliance pages that apply.' }),
   p({ id: 'modification-charges', seriesNumber: 7, title: 'Modification charges', step: 'quote', category: 'ordering', plannedMinutes: 4,
       description: 'How size changes, finished interiors and color matches are charged, and where to enter them in 2020.',
@@ -240,9 +248,11 @@ export const upcomingVideos = videos.filter((v) => v.status !== 'live');
 export const videoById = (id: string) => all.find((v) => v.id === id);
 export const videoByFile = (file: string) => all.find((v) => v.file === file);
 export const videosForStep = (step: StepId) => videos.filter((v) => v.step === step);
-export const firstOrderVideos = all
-  .filter((v) => v.firstOrder)
-  .sort((a, b) => (a.seriesNumber ?? 0) - (b.seriesNumber ?? 0));
+export const firstOrderVideos = (firstOrderIds as string[]).map((id) => {
+  const video = all.find((v) => v.id === id);
+  if (!video) throw new Error(`firstOrder.json names an unknown video: ${id}`);
+  return video;
+});
 export const videoHref = (v: HubVideo) => `/dealer-hub/videos/${v.id}/`;
 
 export const categoryLabels: Record<HubVideo['category'], string> = {

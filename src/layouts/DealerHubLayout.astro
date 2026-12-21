@@ -35,7 +35,7 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
   <a href="#hub-main" class="hub-skip dh">Skip to main content</a>
   <Header />
 
-  <!-- Content stays hidden until the sign-in check below passes. -->
+  <!-- Only served to signed-in dealers; the script below reveals it once loaded. -->
   <div id="auth-gate" class="dh" style="display:none;">
     <div class="hub-layout dh">
       <aside class="hub-sidebar dh">
@@ -78,27 +78,25 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
 
   <script is:inline>
     (function () {
-      var session = sessionStorage.getItem('pinnacle_dealer_auth');
+      // Access is enforced on the server (netlify/edge-functions/dealer-hub-gate.ts):
+      // this page is only served to a signed-in dealer. Nothing here is a security check.
       var gate = document.getElementById('auth-gate');
       var loading = document.getElementById('auth-loading');
+      gate.style.display = 'block';
+      loading.style.display = 'none';
 
-      if (session === 'authenticated') {
-        gate.style.display = 'block';
-        loading.style.display = 'none';
-        var name = sessionStorage.getItem('pinnacle_dealer_name') || 'Dealer';
-        var el = document.getElementById('dealer-name-display');
-        if (el) el.textContent = 'Welcome, ' + name;
-      } else {
-        window.location.href = '/dealer-hub/?redirect=' + encodeURIComponent(window.location.pathname);
-        return;
-      }
+      var nameEl = document.getElementById('dealer-name-display');
+      function showName(name) { if (nameEl && name) nameEl.textContent = 'Welcome, ' + name; }
+      try { showName(sessionStorage.getItem('pinnacle_dealer_name')); } catch (e) {}
 
       var logoutBtn = document.getElementById('logout-btn');
       if (logoutBtn) {
         logoutBtn.addEventListener('click', function () {
-          sessionStorage.removeItem('pinnacle_dealer_auth');
-          sessionStorage.removeItem('pinnacle_dealer_name');
-          window.location.href = '/dealer-hub/';
+          var leave = function () {
+            try { sessionStorage.removeItem('pinnacle_dealer_name'); } catch (e) {}
+            window.location.href = '/dealer-hub/';
+          };
+          fetch('/api/dealer-hub/logout', { method: 'POST', credentials: 'same-origin' }).then(leave, leave);
         });
       }
 
@@ -112,28 +110,44 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       }
 
       // Videos: chapter and transcript buttons seek their player, only one video plays
-      // at a time, and finished videos are remembered in this browser.
+      // at a time, and finished videos are recorded against the signed-in account
+      // (netlify/functions/dealer-hub-progress.mts). A copy is kept in this browser so
+      // the page still marks them when the server cannot be reached.
       var WATCHED_KEY = 'pinnacle_hub_watched';
-      function watched() {
-        try { return JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}'); } catch (e) { return {}; }
+      var state = { watched: {}, firstOrder: null };
+      try { state.watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}') || {}; } catch (e) {}
+
+      function paint() {
+        document.querySelectorAll('[data-watched-for]').forEach(function (el) {
+          el.hidden = !state.watched[el.getAttribute('data-watched-for')];
+        });
+        document.dispatchEvent(new CustomEvent('hub:watched', { detail: state }));
+      }
+      function accept(data) {
+        if (!data || !data.watched) return;
+        Object.keys(data.watched).forEach(function (id) { state.watched[id] = data.watched[id]; });
+        state.firstOrder = data.firstOrder || null;
+        showName(data.displayName);
+        try { localStorage.setItem(WATCHED_KEY, JSON.stringify(state.watched)); } catch (e) {}
+        paint();
+      }
+      function progress(body) {
+        return fetch('/api/dealer-hub/progress', {
+          method: body ? 'POST' : 'GET',
+          credentials: 'same-origin',
+          headers: body ? { 'Content-Type': 'application/json' } : undefined,
+          body: body ? JSON.stringify(body) : undefined
+        }).then(function (res) { return res.ok ? res.json() : null; }).then(accept).catch(function () {});
       }
       function markWatched(id) {
-        try {
-          var all = watched();
-          if (all[id]) return;
-          all[id] = new Date().toISOString().slice(0, 10);
-          localStorage.setItem(WATCHED_KEY, JSON.stringify(all));
-        } catch (e) {}
-        paintWatched();
+        if (!state.watched[id]) {
+          state.watched[id] = new Date().toISOString().slice(0, 10);
+          try { localStorage.setItem(WATCHED_KEY, JSON.stringify(state.watched)); } catch (e) {}
+          paint();
+        }
+        progress({ videoId: id });
       }
-      function paintWatched() {
-        var all = watched();
-        document.querySelectorAll('[data-watched-for]').forEach(function (el) {
-          el.hidden = !all[el.getAttribute('data-watched-for')];
-        });
-        document.dispatchEvent(new CustomEvent('hub:watched', { detail: all }));
-      }
-      window.pinnacleHubWatched = watched;
+      window.pinnacleHubProgress = function () { return state; };
 
       document.querySelectorAll('[data-seek]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -159,7 +173,8 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
           if (id) markWatched(id);
         });
       });
-      paintWatched();
+      paint();
+      progress();
     })();
   </script>
   <slot name="scripts" />

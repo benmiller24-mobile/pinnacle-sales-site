@@ -27,3 +27,23 @@ Nothing else needs editing. A video marked `retireWhenLive` disappears when its 
 `src/legacy-hub/` holds the previous hub pages. Their own content is shown inside the current layout by `src/pages/dealer-hub/[...legacy].astro`. When a page is rewritten into the step structure, delete its file there.
 
 The sign-in page is still `public/dealer-hub/index.html`.
+
+## Sign-in
+
+Dealers sign in on `public/dealer-hub/index.html`. The check happens on the server:
+
+- `netlify/edge-functions/dealer-hub-gate.ts` serves `/dealer-hub/*` (pages and `/dealer-hub/media/`) only with a valid session.
+- `netlify/functions/dealer-hub-login.mts` and `dealer-hub-logout.mts` start and end a session.
+- Accounts are stored hashed in Netlify, managed with `scripts/dealer-hub-users.mjs`. No usernames or passwords are in this repository.
+
+**Before this goes live:** set `DEALER_HUB_SESSION_SECRET` in Netlify and load accounts with the script, or nobody can sign in. Issue new passwords; the old ones were public.
+
+## Who watched what
+
+A finished video is recorded against the signed-in account by `netlify/functions/dealer-hub-progress.mts`. When an account finishes the six videos in `firstOrder.json`, a note is added to the matching HubSpot contact and an email goes to `LEAD_ALERT_TO`. `node scripts/dealer-hub-progress.mjs --csv` lists everyone.
+
+Checks: `npm run test:hub`.
+
+## Pages folded into the steps
+
+Ordering SOPs, Project Workflows, Training and 2020 / ProKitchen Training are no longer pages. Their content appears on the step pages (see `procedure` and `practice` in `steps.ts`), and their old addresses redirect.

@@ -58,11 +58,7 @@ export const navParents: Record<string, string> = {
   '/dealer-hub/activation/': '/dealer-hub/start/',
   '/dealer-hub/onboarding/': '/dealer-hub/start/',
   '/dealer-hub/designer-onboarding/': '/dealer-hub/start/',
-  '/dealer-hub/training/': '/dealer-hub/start/',
-  '/dealer-hub/training-2020-prokitchen/': '/dealer-hub/order/prepare/',
   '/dealer-hub/training-product-deep-dive/': '/dealer-hub/order/sell-and-spec/',
-  '/dealer-hub/ordering/': '/dealer-hub/order/send/',
-  '/dealer-hub/project-workflows/': '/dealer-hub/order/confirmation/',
 };
 
 export const activeHref = (pathname: string) => {

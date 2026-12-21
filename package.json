@@ -6,11 +6,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test:leads": "node scripts/test-dealer-lead-function.mjs --quiet"
+    "test:leads": "node scripts/test-dealer-lead-function.mjs --quiet",
+    "test:hub": "node scripts/test-dealer-hub-auth.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0",
     "@astrojs/sitemap": "^3.0.0",
-    "nodemailer": "^10.0.12"
+    "nodemailer": "^10.0.12",
+    "@netlify/blobs": "^8.2.0"
+  },
+  "devDependencies": {
+    "@netlify/edge-functions": "^4.0.3",
+    "@netlify/functions": "^6.0.3"
   }
 }

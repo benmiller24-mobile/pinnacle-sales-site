@@ -94,14 +94,41 @@ export interface LegacyPage {
   scripts: string;
 }
 
-// Links to pages that were referenced but never published.
-const linkFixes: [RegExp, string][] = [
-  [/\/dealer-hub\/order-packet\/?(?=["'#?\\])/g, '/dealer-hub/order/prepare/'],
-  [/\/dealer-hub\/kitchen-cycles\/?(?=["'#?\\])/g, '/dealer-hub/activation/'],
-  [/\/dealer-hub\/current-guidance\/?(?=["'#?\\])/g, '/dealer-hub/downloads/'],
-  [/\/playbook\/nevara-cabinetry\/?(?=["'#?\\])/g, '/dealer-hub/product-deep-dives/nevara/'],
+// Older pages whose content now lives on the step pages. They are no longer published;
+// their old addresses redirect (see netlify.toml) and links to them are rewritten here.
+export const RETIRED: Record<string, string> = {
+  'ordering': '/dealer-hub/order/send/',
+  'project-workflows': '/dealer-hub/order/confirmation/',
+  'training': '/dealer-hub/start/',
+  'training-2020-prokitchen': '/dealer-hub/order/prepare/',
+};
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const END = `(?=["'#?\\\\])`;
+const path = (from: string, to: string): [RegExp, string] => [new RegExp(`${esc(from)}\\/?${END}`, 'g'), to];
+const anchor = (from: string, hash: string, to: string): [RegExp, string] => [
+  new RegExp(`${esc(from)}\\/?#${hash}(?=["'\\\\])`, 'g'),
+  to,
 ];
-const fixLinks = (html: string) => linkFixes.reduce((out, [pattern, to]) => out.replace(pattern, to), html);
+
+const linkFixes: [RegExp, string][] = [
+  // Lessons that moved from Project Workflows onto their step.
+  anchor('/dealer-hub/project-workflows', 'acknowledgment', '/dealer-hub/order/confirmation/#practice'),
+  anchor('/dealer-hub/project-workflows', 'delivery', '/dealer-hub/order/delivery/#practice'),
+  anchor('/dealer-hub/project-workflows', 'closeout', '/dealer-hub/order/delivery/#practice'),
+  anchor('/dealer-hub/project-workflows', 'parts', '/dealer-hub/order/fix-a-problem/#practice'),
+  anchor('/dealer-hub/project-workflows', 'wood-variation', '/dealer-hub/order/sell-and-spec/#practice'),
+  ...Object.entries(RETIRED).map(([slug, to]) => path(`/dealer-hub/${slug}`, to)),
+  // Pages that were linked but never published.
+  path('/dealer-hub/order-packet', '/dealer-hub/order/prepare/'),
+  path('/dealer-hub/kitchen-cycles', '/dealer-hub/activation/'),
+  path('/dealer-hub/current-guidance', '/dealer-hub/downloads/'),
+  path('/playbook/nevara-cabinetry', '/dealer-hub/product-deep-dives/nevara/'),
+];
+const fixLinks = (html: string) =>
+  linkFixes
+    .reduce((out, [pattern, to]) => out.replace(pattern, to), html)
+    .replace(/Use the kitchen-cycle worksheet/g, 'Open your Activation Plan');
 
 // Styles and scripts that belonged to the old page shell, now supplied by the layout.
 const SHELL_STYLESHEETS = ['activation.VOSMuuuA', 'become-a-shiloh-dealer'];
@@ -165,4 +192,92 @@ function parse(file: string): LegacyPage {
   };
 }
 
-export const legacyPages = (): LegacyPage[] => walk(LEGACY_DIR).map(parse);
+let cache: LegacyPage[] | undefined;
+const allLegacy = () => (cache ??= walk(LEGACY_DIR).map(parse));
+
+/** Older pages that are still published as pages of their own. */
+export const legacyPages = (): LegacyPage[] => allLegacy().filter((p) => !(p.slug in RETIRED));
+
+// ---------------------------------------------------------------------------
+// Pieces of older pages, shown on the step they belong to
+// ---------------------------------------------------------------------------
+
+export interface FragmentSpec {
+  /** Page in src/legacy-hub/ the piece comes from. */
+  from: string;
+  /** 'section' = an <h2> section, 'item' = one numbered item of a procedure list,
+   *  'lesson' = a practice lesson (<section id="...">). */
+  kind: 'section' | 'item' | 'lesson' | 'tool';
+  /** Heading text, the item's bold lead-in, the lesson id, or the tool's element id. */
+  match: string;
+  /** For a tool: its heading and one-line introduction. */
+  title?: string;
+  intro?: string;
+}
+
+export interface Fragment {
+  title: string;
+  html: string;
+  source: LegacyPage;
+}
+
+const stripTags = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+// Players are removed from moved pieces: the step page already shows each video once.
+const dropPlayers = (html: string) =>
+  html
+    .replace(/<div class="video-embed"[^>]*>[\s\S]*?<\/video>[\s\S]*?<\/div>/g, '')
+    .replace(/<video\b[\s\S]*?<\/video>/g, '')
+    .replace(/<p class="narration-note"[^>]*>[\s\S]*?<\/p>/g, '');
+const demote = (html: string) => html.replace(/<(\/?)h3\b/g, '<$1h4').replace(/<(\/?)h2\b/g, '<$1h3');
+
+export function fragment(spec: FragmentSpec): Fragment {
+  const source = allLegacy().find((p) => p.slug === spec.from);
+  if (!source) throw new Error(`Dealer hub: no older page "${spec.from}"`);
+  const fail = () => new Error(`Dealer hub: "${spec.match}" not found in ${spec.from}`);
+  let title = spec.match;
+  let html = '';
+
+  if (spec.kind === 'section') {
+    const parts = source.main.split(/(?=<h2\b)/);
+    const hit = parts.find((part) => stripTags(part.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '') === spec.match);
+    if (!hit) throw fail();
+    html = hit.replace(/<h2\b[^>]*>[\s\S]*?<\/h2>/, '');
+  } else if (spec.kind === 'item') {
+    const list = source.main.match(/<ol class="step-list"[^>]*>([\s\S]*?)<\/ol>\s*(?=<)/)?.[1] ?? '';
+    const hit = list.split(/(?=<li>\s*<strong>)/).find((li) => stripTags(li.match(/<strong>([\s\S]*?)<\/strong>/)?.[1] ?? '') === spec.match);
+    if (!hit) throw fail();
+    html = hit
+      .replace(/^\s*<li>\s*<strong>[\s\S]*?<\/strong>\s*(?:—|&mdash;|-)?\s*/, '<p>')
+      .replace(/<\/li>\s*$/, '');
+    // The lead paragraph is bare text inside the <li>; close it before the first block.
+    html = html.replace(/^<p>([\s\S]*?)(?=<(?:div|ul|ol|p|table)\b|$)/, '<p>$1</p>');
+  } else if (spec.kind === 'tool') {
+    // An interactive tool is an empty element that the older page's script fills in.
+    if (!source.main.includes(`id="${spec.match}"`)) throw fail();
+    title = spec.title ?? spec.match;
+    html = `${spec.intro ? `<p>${escapeHtml(spec.intro)}</p>` : ''}<div id="${spec.match}"></div>`;
+  } else {
+    const hit = source.main.match(new RegExp(`<section id="${spec.match}"[^>]*>([\\s\\S]*?)<\\/section>`))?.[1];
+    if (!hit) throw fail();
+    title = stripTags(hit.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? spec.match);
+    html = hit.replace(/<h2\b[^>]*>[\s\S]*?<\/h2>/, '');
+  }
+  html = demote(dropPlayers(html));
+  // A piece cut from the middle of nested markup would break the page around it.
+  for (const tag of ['div', 'section', 'ul', 'ol', 'table', 'details']) {
+    const opened = (html.match(new RegExp(`<${tag}\\b`, 'g')) ?? []).length;
+    const closed = (html.match(new RegExp(`</${tag}>`, 'g')) ?? []).length;
+    if (opened !== closed) throw new Error(`Dealer hub: "${spec.match}" from ${spec.from} has unbalanced <${tag}> (${opened} opened, ${closed} closed)`);
+  }
+  return { title, html, source };
+}
+
+/** Styles, stylesheets and scripts the given older pages need, without repeats. */
+export function assetsFor(slugs: string[], withScripts: string[] = []) {
+  const pages = allLegacy().filter((p) => slugs.includes(p.slug));
+  return {
+    stylesheets: [...new Set(pages.flatMap((p) => p.stylesheets))],
+    styles: [...new Set(pages.flatMap((p) => p.styles))],
+    scripts: allLegacy().filter((p) => withScripts.includes(p.slug)).map((p) => p.scripts).join('\n'),
+  };
+}
