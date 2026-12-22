@@ -27,10 +27,13 @@ async function announce(username: string, displayName: string, completedAt: stri
   const message = completionMessage({ username, displayName, completedAt });
   const env = process.env;
 
-  if (env.HUBSPOT_PRIVATE_APP_TOKEN && username.includes('@')) {
+  // Password accounts are email addresses. Accounts that arrived on a personal link
+  // are "hs:<contact id>", so the contact is already known.
+  const linked = /^hs:([0-9]{1,20})$/.exec(username);
+  if (env.HUBSPOT_PRIVATE_APP_TOKEN && (linked || username.includes('@'))) {
     try {
       const client = new HubSpotClient({ token: env.HUBSPOT_PRIVATE_APP_TOKEN, log: console.log });
-      const contact = await client.getContactByEmail(username);
+      const contact = linked ? { id: linked[1] } : await client.getContactByEmail(username);
       if (contact?.id) {
         await client.request('POST', '/crm/v3/objects/notes', {
           properties: { hs_timestamp: completedAt, hs_note_body: message.note },
@@ -65,7 +68,7 @@ export default async (req: Request) => {
   const stored = (await store.get(session.username, { type: 'json' })) as any;
 
   if (req.method === 'GET') {
-    return json(200, { username: session.username, displayName: session.displayName, state: session.state, ...publicView(stored, required) });
+    return json(200, { username: session.username, displayName: session.displayName, state: session.state, role: session.role || undefined, ...publicView(stored, required) });
   }
   if (req.method !== 'POST') return json(405, { error: 'Method not allowed' });
 
@@ -84,7 +87,7 @@ export default async (req: Request) => {
   }
   if (justCompleted) await announce(session.username, session.displayName, record.firstOrderCompletedAt);
 
-  return json(200, { username: session.username, displayName: session.displayName, state: session.state, ...publicView(record, required) });
+  return json(200, { username: session.username, displayName: session.displayName, state: session.state, role: session.role || undefined, ...publicView(record, required) });
 };
 
 export const config: Config = { path: '/api/dealer-hub/progress' };

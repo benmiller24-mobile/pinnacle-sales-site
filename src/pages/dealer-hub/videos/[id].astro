@@ -1,44 +1,116 @@
 ---
-// Each finished video has its own address, so a rep can answer a question with one link.
+// One page per video. This is the address a rep sends: it opens on the mistake,
+// plays the video with captions on, and spells out the three rules underneath for
+// the designer who will not press play.
 import DealerHubLayout from '../../../layouts/DealerHubLayout.astro';
-import VideoCard from '../../../components/hub/VideoCard.astro';
-import { liveVideos, videosForStep, videoHref } from '../../../data/dealerHub/videos';
-import { stepById, stepHref } from '../../../data/dealerHub/steps';
-import { durationLabel } from '../../../lib/dealerHub';
+import VideoRow from '../../../components/hub/VideoRow.astro';
+import { pageVideos, videosForStep, formatDuration } from '../../../data/dealerHub/videos';
+import { stepById, stepHref, momentFor } from '../../../data/dealerHub/steps';
+import { allLines, lineLabels } from '../../../data/dealerHub/delivery';
+import { durationLabel, playerHtml, readCues } from '../../../lib/dealerHub';
 
 export function getStaticPaths() {
-  return liveVideos.map((video) => ({ params: { id: video.id }, props: { video } }));
+  return pageVideos.map((video) => ({ params: { id: video.id }, props: { video } }));
 }
 const { video } = Astro.props;
 const step = stepById(video.step);
-const related = videosForStep(video.step).filter((v) => v.status === 'live' && v.id !== video.id).slice(0, 6);
+const moment = momentFor(video.step);
+const playerId = `video-${video.id}`;
+const ready = video.status === 'live';
+const cues = readCues(video.captions);
+const everyLine = video.lines.length === allLines.length;
+const lineNames = video.lines.map((l) => lineLabels[l]).join(' and ');
+const related = videosForStep(video.step)
+  .filter((v) => v.id !== video.id && v.status !== 'planned')
+  .sort((a, b) => Number(b.status === 'live') - Number(a.status === 'live') || Number(Boolean(b.firstOrder)) - Number(Boolean(a.firstOrder)))
+  .slice(0, 6);
+const checkable = ['quote', 'prepare', 'send'].includes(video.step);
 ---
 
-<DealerHubLayout title={video.title} description={video.description} activeHref="/dealer-hub/videos/">
+<DealerHubLayout title={video.title} description={video.description} activeHref={stepHref(video.step)}>
   <p class="hub-crumbs">
-    <a href="/dealer-hub/dashboard/">Dealer Hub</a> › <a href="/dealer-hub/videos/">Video Library</a>
+    <a href="/dealer-hub/dashboard/">Dealer Hub</a> › <a href={stepHref(step.id)}>{moment?.label ?? step.title}</a>
   </p>
-  <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number}: ${step.title}` : step.title}</p>
-  <h1>{video.title}</h1>
 
-  <div style="max-width: 860px;">
-    <VideoCard video={video} level="h2" linkTitle={false} cta={step.cta} />
-  </div>
+  <article class="watch" data-lines={video.lines.join(' ')}>
+    <p class="watch-meta">
+      {video.series ? `${video.series}${video.seriesNumber ? `, video ${video.seriesNumber}` : ''}` : step.title}
+      {ready && ` · ${durationLabel(video)}`}
+      <span class="watched" data-watched-for={video.id} hidden> · ✓ Watched</span>
+    </p>
+    <h1>{video.problem ?? video.title}</h1>
+    {video.problem && <p class="watch-title">{video.title}</p>}
 
-  <p style="margin-top: 1.5rem;">
-    <a class="hub-button" href={step.cta.href}>{step.cta.label}</a>
-    {' '}
-    <a class="hub-button secondary" href={stepHref(step.id)}>All of {step.number > 0 ? `step ${step.number}` : '“Start here”'}</a>
-  </p>
+    {!everyLine && (
+      <p class="watch-lines"><strong>{lineNames} only.</strong> Ask your rep how this works on the other {allLines.length - video.lines.length === 1 ? 'line' : 'lines'}.</p>
+    )}
+
+    {ready ? (
+      <div class="watch-player"><Fragment set:html={playerHtml(video, { id: playerId })} /></div>
+    ) : (
+      <div class="watch-pending">
+        <p><strong>This video is being added.</strong> The three rules below are what it teaches{cues.length > 0 ? ', and the full script is underneath' : ''}. Your rep can walk you through it today.</p>
+      </div>
+    )}
+
+    {video.rules && (
+      <section class="watch-rules" aria-labelledby="rules-heading">
+        <h2 id="rules-heading">Three things to remember</h2>
+        <ol>
+          {video.rules.map((rule) => <li>{rule}</li>)}
+        </ol>
+      </section>
+    )}
+    {!video.rules && <p class="page-subtitle">{video.description}</p>}
+
+    {video.apply && (
+      <section class="watch-apply">
+        <h2>Try it on your next job</h2>
+        <p>{video.apply}</p>
+      </section>
+    )}
+
+    <div class="step-actions">
+      {checkable && <a class="hub-button" href="/dealer-hub/check/">Run the pre-send check</a>}
+      <a class:list={['hub-button', { secondary: checkable }]} href="/dealer-hub/submit/?type=order-check">Ask us to check your order</a>
+      <a class="hub-button secondary" href={stepHref(step.id)}>More for “{moment?.label ?? step.title}”</a>
+    </div>
+
+    {video.chapters && video.chapters.length > 0 && ready && (
+      <details class="hub-piece">
+        <summary>Jump to a chapter</summary>
+        <ol class="chapters">
+          {video.chapters.map((c) => (
+            <li><button type="button" class="chapter-link" data-video={playerId} data-seek={c.t}>{formatDuration(c.t)} — {c.label}</button></li>
+          ))}
+        </ol>
+      </details>
+    )}
+
+    {cues.length > 0 && (
+      <details class="hub-piece">
+        <summary>Read the script</summary>
+        {video.transcriptNote && <p class="transcript-note">{video.transcriptNote}</p>}
+        <div class="transcript">
+          {cues.map((cue) => (
+            <p>
+              {ready && (
+                <button type="button" class="chapter-link" data-video={playerId} data-seek={cue.t} aria-label={`Play from ${formatDuration(cue.t)}`}>{formatDuration(cue.t)}</button>
+              )}{' '}
+              {cue.text}
+            </p>
+          ))}
+        </div>
+      </details>
+    )}
+  </article>
 
   {related.length > 0 && (
     <>
-      <h2 class="hub-section">More for this step</h2>
-      <ul class="link-list">
-        {related.map((v) => (
-          <li><a href={videoHref(v)}>{v.title}<span>{durationLabel(v)}</span></a></li>
-        ))}
-      </ul>
+      <h2 class="hub-section">Also for “{moment?.label ?? step.title}”</h2>
+      <div class="vrow-list">
+        {related.map((v) => <VideoRow video={v} />)}
+      </div>
     </>
   )}
 </DealerHubLayout>

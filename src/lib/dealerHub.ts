@@ -52,7 +52,7 @@ export function playerHtml(v: HubVideo, opts: { id?: string; extraAttrs?: string
   const id = opts.id ? ` id="${opts.id}"` : '';
   const poster = v.poster ? ` poster="${v.poster}"` : '';
   const track = v.captions
-    ? `<track kind="captions" src="${v.captions}" srclang="en" label="${escapeHtml(v.captionsLabel ?? 'English')}">`
+    ? `<track kind="captions" src="${v.captions}" srclang="en" label="${escapeHtml(v.captionsLabel ?? 'English')}" default>`
     : '';
   return `<video${id} class="hub-video" controls preload="none" playsinline${poster} aria-label="${escapeHtml(v.title)}" data-video-id="${v.id}"${opts.extraAttrs ?? ''}><source src="${v.file}" type="video/mp4">${track}</video>`;
 }

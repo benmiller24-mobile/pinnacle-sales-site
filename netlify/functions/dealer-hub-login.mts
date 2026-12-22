@@ -13,7 +13,7 @@ import {
 // → 200 { displayName } + HttpOnly session cookie, or 401.
 //
 // Accounts live in the `dealer-hub-users` blob store as
-//   key: lowercased username  →  { displayName, hash: "scrypt$...", state?: "CO" }
+//   key: lowercased username  →  { displayName, hash: "scrypt$...", state?: "CO", role?: "rep" }
 // managed with scripts/dealer-hub-users.mjs. No usernames or passwords are in
 // the repo or the page source.
 
@@ -57,7 +57,7 @@ export default async (req: Request, context: { ip?: string }) => {
   }
 
   const users = getStore(USERS_STORE);
-  const account = (await users.get(username, { type: 'json' })) as { displayName?: string; hash?: string; state?: string } | null;
+  const account = (await users.get(username, { type: 'json' })) as { displayName?: string; hash?: string; state?: string; role?: string } | null;
   const ok = await verifyPassword(password, account?.hash);
 
   if (!ok || !account) {
@@ -67,9 +67,9 @@ export default async (req: Request, context: { ip?: string }) => {
   if (recent) await throttle.delete(throttleKey);
 
   const displayName = account.displayName || username;
-  const token = signSession({ username, displayName, state: account.state }, secret);
+  const token = signSession({ username, displayName, state: account.state, role: account.role }, secret);
   const cookie = `${SESSION_COOKIE}=${token}; Path=/; Max-Age=${SESSION_TTL_S}; HttpOnly; Secure; SameSite=Lax`;
-  return json(200, { displayName }, { 'Set-Cookie': cookie });
+  return json(200, { displayName, role: account.role === 'rep' ? 'rep' : undefined }, { 'Set-Cookie': cookie });
 };
 
 export const config: Config = { path: '/api/dealer-hub/login' };

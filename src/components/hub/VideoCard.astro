@@ -39,6 +39,11 @@ const search = [video.title, video.description, video.apply ?? '', categoryLabel
     </p>
     <Title>{linkTitle ? <a href={videoHref(video)}>{video.title}</a> : video.title}</Title>
     <p>{video.description}</p>
+    {video.rules && (
+      <ol class="video-rules">
+        {video.rules.map((rule) => <li>{rule}</li>)}
+      </ol>
+    )}
 
     {video.chapters && video.chapters.length > 0 && (
       <details>

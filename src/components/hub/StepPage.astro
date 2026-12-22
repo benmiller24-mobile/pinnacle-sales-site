@@ -2,9 +2,9 @@
 // One page per step: what happens here, the videos, the forms, deeper reference, one button.
 import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
 import StepStrip from './StepStrip.astro';
-import VideoCard from './VideoCard.astro';
+import VideoRow from './VideoRow.astro';
 import UpcomingList from './UpcomingList.astro';
-import { orderSteps, stepHref, type Step } from '../../data/dealerHub/steps';
+import { orderSteps, stepHref, momentFor, type Step } from '../../data/dealerHub/steps';
 import { videosForStep } from '../../data/dealerHub/videos';
 import { fragment, assetsFor } from '../../lib/dealerHub';
 
@@ -17,7 +17,10 @@ const all = videosForStep(step.id);
 const ready = all
   .filter((v) => v.status === 'live')
   .sort((a, b) => Number(Boolean(b.firstOrder)) - Number(Boolean(a.firstOrder)) || (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
-const upcoming = all.filter((v) => v.status !== 'live').sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+// Built videos whose file has not arrived still have a page (the rules and the script).
+const scripted = all.filter((v) => v.status === 'in-review').sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+const upcoming = all.filter((v) => v.status === 'planned').sort((a, b) => (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999));
+const moment = momentFor(step.id);
 
 const procedure = (step.procedure ?? []).map(fragment);
 const practice = (step.practice ?? []).map(fragment);
@@ -33,7 +36,7 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
     {assets.stylesheets.map((href) => <link rel="stylesheet" href={href} />)}
     {assets.styles.map((css) => <style is:inline set:html={css}></style>)}
   </Fragment>
-  <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › {step.number > 0 ? 'Your order, step by step' : 'Start here'}</p>
+  <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › {step.number > 0 ? 'What are you doing?' : 'New here'}</p>
   {step.number > 0 && (
     <nav class="step-pager" aria-label="Order steps">
       {previous ? <a href={stepHref(previous.id)} aria-label={`Previous step: ${previous.title}`}>‹</a> : <span aria-hidden="true"></span>}
@@ -41,8 +44,8 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
       {next ? <a href={stepHref(next.id)} aria-label={`Next step: ${next.title}`}>›</a> : <span aria-hidden="true"></span>}
     </nav>
   )}
-  <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number} of ${orderSteps.length}` : 'Start here'}</p>
-  <h1>{step.title}</h1>
+  <p class="hub-eyebrow">{step.number > 0 ? `Step ${step.number} of ${orderSteps.length}: ${step.title}` : 'Start here'}</p>
+  <h1>{moment?.label ?? step.title}</h1>
   <p class="page-subtitle">{step.intro}</p>
 
   {step.number > 0 && <StepStrip current={step.id} />}
@@ -69,12 +72,29 @@ const next = index >= 0 && index < orderSteps.length - 1 ? orderSteps[index + 1]
     </div>
   )}
 
-  {ready.length > 0 && (
+  {step.id === 'send' && (
+    <div class="hub-callout">
+      <h2>Run the pre-send check first</h2>
+      <p>A short list of the mistakes that cost the most, for a 2020 order report or the PDF order form. It takes about three minutes.</p>
+      <a class="hub-button" href="/dealer-hub/check/">Open the pre-send check</a>
+    </div>
+  )}
+  {step.id === 'confirmation' && (
+    <div class="hub-callout">
+      <h2>You have one business day</h2>
+      <p>The confirmation check lists what to read, in order, the day the email arrives.</p>
+      <a class="hub-button" href="/dealer-hub/check/#confirmation">Open the confirmation check</a>
+    </div>
+  )}
+
+  {(ready.length > 0 || scripted.length > 0) && (
     <>
-      <h2 class="hub-section">Watch</h2>
-      <div class="video-grid">
-        {ready.map((v) => <VideoCard video={v} cta={step.cta} />)}
+      <h2 class="hub-section">The mistakes to avoid here</h2>
+      <p class="hub-section-note">Each one is a short video with its three rules written out underneath.</p>
+      <div class="vrow-list">
+        {[...ready, ...scripted].map((v) => <VideoRow video={v} />)}
       </div>
+      <p class="line-filter-note" hidden>Some videos are hidden because they are for another line. <button type="button" class="line-reset">Show all lines</button></p>
     </>
   )}
 

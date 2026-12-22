@@ -1,6 +1,6 @@
 // The dealer hub sidebar. Every hub page reads this one list.
 
-import { orderSteps, stepHref } from './steps';
+import { moments, stepHref } from './steps';
 
 export interface NavItem {
   href: string;
@@ -15,33 +15,33 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
   {
-    heading: 'Start here',
+    heading: 'What are you doing?',
+    items: moments.map((m) => ({ href: stepHref(m.step), label: m.label })),
+  },
+  {
+    heading: 'Check before you send',
     items: [
-      { href: '/dealer-hub/start/', label: 'New to Pinnacle' },
+      { href: '/dealer-hub/check/', label: 'Pre-send check' },
+      { href: '/dealer-hub/submit/', label: 'Ask us to check it' },
+    ],
+  },
+  {
+    heading: 'New here',
+    items: [
       { href: '/dealer-hub/first-order/', label: 'Before your first order' },
+      { href: '/dealer-hub/start/', label: 'New to Pinnacle' },
     ],
-  },
-  {
-    heading: 'Get help',
-    items: [
-      { href: '/dealer-hub/submit/', label: 'Submit a Request' },
-      { href: '/dealer-hub/support/', label: 'Support & Escalation' },
-    ],
-  },
-  {
-    heading: 'Your order, step by step',
-    collapsible: true,
-    items: orderSteps.map((s) => ({ href: stepHref(s.id), label: `${s.number}. ${s.short}` })),
   },
   {
     heading: 'Look it up',
     items: [
-      { href: '/dealer-hub/videos/', label: 'Video Library' },
+      { href: '/dealer-hub/videos/', label: 'All videos' },
       { href: '/dealer-hub/downloads/', label: 'Forms & Downloads' },
       { href: '/dealer-hub/product-deep-dives/', label: 'Product Deep Dives' },
       { href: '/dealer-hub/finishes/', label: 'Finish Gallery' },
       { href: '/dealer-hub/order-samples/', label: 'Order Samples' },
       { href: '/dealer-hub/faq/', label: 'FAQ' },
+      { href: '/dealer-hub/support/', label: 'Who to contact' },
     ],
   },
   {

@@ -1,11 +1,11 @@
 ---
 // The six videos to watch before a first order.
 import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
-import { firstOrderVideos, SHOW_IN_PRODUCTION } from '../../data/dealerHub/videos';
+import { firstOrderVideos, videoHref, SHOW_IN_PRODUCTION } from '../../data/dealerHub/videos';
 import { stepById, stepHref } from '../../data/dealerHub/steps';
 import { playerHtml, durationLabel } from '../../lib/dealerHub';
 
-const path = firstOrderVideos.filter((v) => v.status === 'live' || SHOW_IN_PRODUCTION);
+const path = firstOrderVideos.filter((v) => !v.hold && (v.status === 'live' || SHOW_IN_PRODUCTION));
 const liveIds = path.filter((v) => v.status === 'live').map((v) => v.id);
 ---
 
@@ -25,8 +25,8 @@ const liveIds = path.filter((v) => v.status === 'live').map((v) => v.id);
         <li data-path-video={v.status === 'live' ? v.id : undefined}>
           <span class="n">{i + 1}</span>
           <div>
-            <h3>{v.title}</h3>
-            <p>{v.description}</p>
+            <h3>{v.status !== 'planned' ? <a href={videoHref(v)}>{v.problem ?? v.title}</a> : v.title}</h3>
+            <p>{v.problem ? `${v.title}. ${v.description}` : v.description}</p>
             {v.status === 'live' ? (
               <Fragment set:html={playerHtml(v, { id: `video-${v.id}` })} />
             ) : (

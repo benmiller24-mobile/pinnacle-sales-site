@@ -66,15 +66,26 @@ export function normalizeState(value) {
   return /^[A-Z]{2}$/.test(code) ? code : '';
 }
 
-export function signSession({ username, displayName, state }, secret) {
+/** 'rep' for Pinnacle staff, who can open the rep area and make personal links. Anything else is a dealer. */
+export function normalizeRole(value) {
+  return String(value ?? '').trim().toLowerCase() === 'rep' ? 'rep' : '';
+}
+
+export function signSession({ username, displayName, state, role }, secret) {
   const payload = b64url(
-    JSON.stringify({ u: username, n: displayName, s: normalizeState(state) || undefined, x: Math.floor(Date.now() / 1000) + SESSION_TTL_S })
+    JSON.stringify({
+      u: username,
+      n: displayName,
+      s: normalizeState(state) || undefined,
+      r: normalizeRole(role) === 'rep' ? 1 : undefined,
+      x: Math.floor(Date.now() / 1000) + SESSION_TTL_S,
+    })
   );
   const sig = b64url(createHmac('sha256', secret).update(payload).digest());
   return `${payload}.${sig}`;
 }
 
-/** Verify a session token made by signSession. Returns { username, displayName, state } or null. */
+/** Verify a session token made by signSession or by the gate (personal links). Returns { username, displayName, state, role } or null. */
 export function verifySession(token, secret) {
   if (typeof token !== 'string' || token.length > 4096 || !secret) return null;
   const dot = token.indexOf('.');
@@ -87,7 +98,12 @@ export function verifySession(token, secret) {
     const data = JSON.parse(Buffer.from(payload.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
     if (typeof data?.u !== 'string' || typeof data?.x !== 'number') return null;
     if (data.x < Math.floor(Date.now() / 1000)) return null;
-    return { username: data.u, displayName: typeof data.n === 'string' ? data.n : data.u, state: normalizeState(data.s) };
+    return {
+      username: data.u,
+      displayName: typeof data.n === 'string' ? data.n : data.u,
+      state: normalizeState(data.s),
+      role: data.r === 1 ? 'rep' : '',
+    };
   } catch {
     return null;
   }
@@ -98,4 +114,12 @@ export function sessionFromRequest(req, secret) {
   const header = req.headers.get('cookie') || '';
   const match = header.split(/;\s*/).find((part) => part.startsWith(`${SESSION_COOKIE}=`));
   return match ? verifySession(match.slice(SESSION_COOKIE.length + 1), secret) : null;
+}
+
+/** A page a personal link may open: a hub page, never the rep area, nothing off the site. */
+export function safeHubPath(value) {
+  if (typeof value !== 'string' || value.length > 300) return null;
+  if (!/^\/dealer-hub\/[a-z0-9\-/]*$/.test(value) || value.includes('//')) return null;
+  if (value.startsWith('/dealer-hub/rep/')) return null;
+  return value;
 }

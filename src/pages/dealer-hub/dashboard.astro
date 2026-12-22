@@ -1,25 +1,31 @@
 ---
+// Hub home. Organised by what the designer is doing right now.
 import DealerHubLayout from '../../layouts/DealerHubLayout.astro';
-import { orderSteps, stepHref } from '../../data/dealerHub/steps';
-import { videosForStep, liveVideos } from '../../data/dealerHub/videos';
+import VideoRow from '../../components/hub/VideoRow.astro';
+import { moments, stepHref } from '../../data/dealerHub/steps';
+import { videosForStep, liveVideos, firstOrderVideos, type HubVideo } from '../../data/dealerHub/videos';
 import { generalSupport, factorySupport, team } from '../../data/dealerHub/team';
+import { allLines, lineLabels } from '../../data/dealerHub/delivery';
 
 // state -> rep, for the "Your rep" card. Filled in by the script once we know who is signed in.
 const reps = Object.fromEntries(
   team.flatMap((m) => (m.states ?? []).map((st) => [st, { name: m.name, phone: m.phone, phoneDisplay: m.phoneDisplay, email: m.email }])),
 );
 
-const countFor = (id: (typeof orderSteps)[number]['id']) => {
-  const live = videosForStep(id).filter((v) => v.status === 'live').length;
-  return live === 0 ? 'Videos coming' : `${live} ${live === 1 ? 'video' : 'videos'}`;
+const countFor = (id: HubVideo['step']) => {
+  const built = videosForStep(id).filter((v) => v.status !== 'planned').length;
+  return built === 0 ? 'Videos coming' : `${built} short ${built === 1 ? 'video' : 'videos'}`;
 };
 
+// The mistakes we see most, for the front page. Every one of these is in the first-order path.
+const mostCostly = firstOrderVideos.filter((v) => v.status !== 'planned' && !v.hold).slice(0, 6);
+
 const lookItUp = [
-  { href: '/dealer-hub/videos/', title: 'Video Library', text: `All ${liveVideos.length} videos, searchable by topic and chapter.` },
   { href: '/dealer-hub/downloads/', title: 'Forms & Downloads', text: 'Order forms, sample forms, warranty forms and appliance cutout sheets.' },
   { href: '/dealer-hub/product-deep-dives/', title: 'Product Deep Dives', text: 'Shiloh, Eclipse, Aspect and Nevara: construction, finishes and door styles.' },
   { href: '/dealer-hub/finishes/', title: 'Finish Gallery', text: 'Installed kitchens by brand, door style, species and finish.' },
   { href: '/dealer-hub/order-samples/', title: 'Order Samples', text: 'Find the right sample form for your request.' },
+  { href: '/dealer-hub/videos/', title: 'All videos', text: `All ${liveVideos.length} videos in one list, searchable by topic.` },
   { href: '/dealer-hub/faq/', title: 'FAQ', text: 'Quick answers on ordering, lead times, claims, finishes and hardware.' },
 ];
 const more = [
@@ -28,15 +34,52 @@ const more = [
   { href: '/dealer-hub/us-stone-group/', title: 'US Stone Group', text: 'Surfaces selling and ordering guide.' },
   { href: '/dealer-hub/pronorm/', title: 'Pronorm German Kitchens', text: 'Selling and ordering guide.' },
 ];
+const primary = moments.filter((m) => m.primary);
+const after = moments.filter((m) => !m.primary);
 ---
 
 <DealerHubLayout title="Dealer Hub" activeHref="">
-  <h1>Dealer Hub</h1>
-  <p class="page-subtitle">Pick the step your order is on. Each one has the rule, the video, the form and a way to get help.</p>
+  <h1>What are you doing right now?</h1>
+  <p class="page-subtitle">Pick it below, or search. Every answer is a short video with its three rules written out.</p>
+
+  <div class="home-tools">
+    <button type="button" class="home-search" id="home-search">
+      <span aria-hidden="true">⌕</span> Search: “grain”, “glass doors”, “change a size”, “cover sheet”…
+    </button>
+    <fieldset class="seg line-switch" aria-label="Cabinet line">
+      <legend>I’m working in</legend>
+      <label><input type="radio" name="hub-line-home" value="" checked /> <span>All lines</span></label>
+      {allLines.map((l) => (
+        <label><input type="radio" name="hub-line-home" value={l} /> <span>{lineLabels[l]}</span></label>
+      ))}
+    </fieldset>
+  </div>
+
+  <div class="moment-cards">
+    {primary.map((m) => (
+      <a class="moment-card" href={stepHref(m.step)}>
+        <h2>{m.label}</h2>
+        <p>{m.text}</p>
+        <p class="count">{countFor(m.step)}</p>
+      </a>
+    ))}
+    <a class="moment-card check" href="/dealer-hub/check/">
+      <h2>Pre-send check</h2>
+      <p>Tick through the mistakes that cost the most before the order goes. About three minutes.</p>
+      <p class="count">For 2020 and the PDF form</p>
+    </a>
+  </div>
+  <p class="moment-after">
+    After the order:
+    {after.map((m, i) => (
+      <>{i > 0 && ' · '}<a href={stepHref(m.step)}>{m.label}</a></>
+    ))}
+    {' · '}<a href="/dealer-hub/submit/?type=order-check">Ask us to check an order</a>
+  </p>
 
   <div class="hub-callout" id="welcome-banner">
     <h2 id="welcome-title">New here, or sending your first order?</h2>
-    <p id="welcome-text">Start with your Activation Plan, and watch the six ordering videos before your first order goes to the factory. We work alongside you through your first three complete kitchens.</p>
+    <p id="welcome-text">Six short videos cover the mistakes that cost the most. Watch them before your first order goes to the factory. We review your first three complete kitchens with you.</p>
     <a class="hub-button" id="welcome-primary" href="/dealer-hub/first-order/">Before your first order</a>
     {' '}
     <a class="hub-button secondary" id="welcome-secondary" href="/dealer-hub/start/">New to Pinnacle</a>
@@ -48,21 +91,17 @@ const more = [
     <p class="rep-contact"><a id="rep-phone"></a> · <a id="rep-email"></a></p>
   </aside>
 
-  <h2 class="hub-section">Your order, step by step</h2>
-  <p class="hub-section-note">From the first conversation with your customer to the last part on site.</p>
-  <div class="step-cards">
-    {orderSteps.map((s) => (
-      <a class="step-card" href={stepHref(s.id)}>
-        <span class="n">{s.number}</span>
-        <h3>{s.title}</h3>
-        <p>{s.summary}</p>
-        <p class="count">{countFor(s.id)}</p>
-      </a>
-    ))}
-  </div>
+  {mostCostly.length > 0 && (
+    <>
+      <h2 class="hub-section">The mistakes that cost the most</h2>
+      <p class="hub-section-note">If you only have ten minutes, start with these.</p>
+      <div class="vrow-list">
+        {mostCostly.map((v) => <VideoRow video={v} />)}
+      </div>
+    </>
+  )}
 
   <h2 class="hub-section">Look it up</h2>
-  <p class="hub-section-note">Reference you will come back to while quoting and ordering.</p>
   <div class="card-grid">
     {lookItUp.map((c) => (
       <a class="hub-card" href={c.href}><h3>{c.title}</h3><p>{c.text}</p></a>
@@ -94,6 +133,10 @@ const more = [
   <script is:inline slot="scripts">
     // Open the dashboard on what this person has left to do.
     (function () {
+      document.getElementById('home-search').addEventListener('click', function () {
+        var box = document.getElementById('hub-search-input');
+        box.focus(); box.scrollIntoView({ block: 'nearest' });
+      });
       var repCard = document.getElementById('rep-card');
       var reps = JSON.parse(repCard.getAttribute('data-reps') || '{}');
       function paintRep(state) {

@@ -1,0 +1,143 @@
+---
+// The pre-send check and the confirmation check: the rules from the videos as a list a
+// designer ticks with the order in front of them. Ticks are kept in this browser only.
+import DealerHubLayout from '../../../layouts/DealerHubLayout.astro';
+import { preSend, confirmation, type CheckGroup } from '../../../data/dealerHub/checks';
+import { pageVideos, videoHref } from '../../../data/dealerHub/videos';
+import { allLines } from '../../../data/dealerHub/delivery';
+import { durationLabel } from '../../../lib/dealerHub';
+
+const linkFor = (id?: string) => {
+  const video = id ? pageVideos.find((v) => v.id === id) : undefined;
+  return video ? { href: videoHref(video), label: video.status === 'live' ? `Why: ${durationLabel(video)} video` : 'Why: the three rules' } : undefined;
+};
+const lists: { id: string; groups: CheckGroup[] }[] = [
+  { id: 'send', groups: preSend },
+  { id: 'confirmation', groups: confirmation },
+];
+---
+
+<DealerHubLayout title="Pre-send check" description="The short list to run before an order goes to the factory, and the one for the day your confirmation arrives.">
+  <p class="hub-crumbs"><a href="/dealer-hub/dashboard/">Dealer Hub</a> › Check before you send</p>
+  <h1>Pre-send check</h1>
+  <p class="page-subtitle">The mistakes that cost the most, as a list. Open your order beside this page and tick each line that is true. It takes about three minutes.</p>
+
+  <div class="check-controls">
+    <fieldset class="seg" id="check-how">
+      <legend>How are you ordering?</legend>
+      <label><input type="radio" name="how" value="2020" checked /> <span>2020 order report</span></label>
+      <label><input type="radio" name="how" value="pdf" /> <span>PDF order form</span></label>
+    </fieldset>
+    <p class="check-line-hint">Showing <strong class="line-current">all lines</strong>. Change the line at the top of the page to hide what does not apply.</p>
+  </div>
+
+  {lists.map((list) => (
+    <section class="check-list" id={list.id} data-check-list={list.id}>
+      {list.id === 'confirmation' && (
+        <>
+          <h2 class="hub-section">When your confirmation arrives</h2>
+          <p class="hub-section-note">The factory emails it to you. You have one business day from the first confirmation to ask for a change, so read it the day it arrives.</p>
+        </>
+      )}
+      <p class="check-progress" aria-live="polite" data-check-progress></p>
+      {list.groups.map((group) => (
+        <div class="check-group">
+          <h3>{group.title}</h3>
+          <ul>
+            {group.items.map((item) => {
+              const link = linkFor(item.video);
+              return (
+                <li data-how={item.how} data-lines={(item.lines ?? allLines).join(' ')}>
+                  <label>
+                    <input type="checkbox" data-check={item.id} />
+                    <span class="check-text">
+                      <strong>{item.text}</strong>
+                      {item.detail && <span class="check-detail">{item.detail}</span>}
+                    </span>
+                  </label>
+                  {link && <a class="check-why" href={link.href}>{link.label}</a>}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      {list.id === 'send' ? (
+        <div class="hub-callout check-done" data-check-done hidden>
+          <h2>Ready to send</h2>
+          <p>Send the whole project once, through the dealer portal or to <a href="mailto:orders@wwinc.com">orders@wwinc.com</a>. When the confirmation arrives, you have one business day to check it.</p>
+          <a class="hub-button" href="#confirmation">See the confirmation check</a>
+          {' '}
+          <a class="hub-button secondary" href="/dealer-hub/submit/?type=order-check">Ask us to check it first</a>
+        </div>
+      ) : (
+        <div class="hub-callout check-done" data-check-done hidden>
+          <h2>Checked</h2>
+          <p>If everything is correct, no reply is needed. If something needs to change, send every change in one reply, inside your one business day.</p>
+        </div>
+      )}
+      <p class="check-actions">
+        <button type="button" class="hub-button secondary" data-check-reset>Start a new order</button>
+        {list.id === 'send' && <a class="hub-button secondary" href="/dealer-hub/submit/?type=order-check">Ask us to check your order</a>}
+      </p>
+    </section>
+  ))}
+
+  <script is:inline slot="scripts">
+    (function () {
+      var KEY = 'pinnacle_hub_check';
+      var saved = {};
+      try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+      saved.ticks = saved.ticks || {};
+      var how = saved.how === 'pdf' ? 'pdf' : '2020';
+      function store() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+      function line() { return document.documentElement.getAttribute('data-line') || ''; }
+      function applies(li) {
+        var itemHow = li.getAttribute('data-how');
+        if (itemHow && itemHow !== how) return false;
+        var l = line();
+        return !l || (' ' + li.getAttribute('data-lines') + ' ').indexOf(' ' + l + ' ') !== -1;
+      }
+      function update() {
+        document.querySelectorAll('[data-check-list]').forEach(function (list) {
+          var total = 0, done = 0;
+          list.querySelectorAll('li[data-lines]').forEach(function (li) {
+            var show = applies(li);
+            li.hidden = !show;
+            if (!show) return;
+            total++;
+            if (li.querySelector('input').checked) done++;
+          });
+          list.querySelectorAll('.check-group').forEach(function (group) {
+            group.hidden = !group.querySelector('li:not([hidden])');
+          });
+          list.querySelector('[data-check-progress]').textContent = done + ' of ' + total + ' checked';
+          list.querySelector('[data-check-done]').hidden = !(total > 0 && done === total);
+        });
+      }
+      document.querySelectorAll('input[name="how"]').forEach(function (radio) {
+        radio.checked = radio.value === how;
+        radio.addEventListener('change', function () { if (radio.checked) { how = radio.value; saved.how = how; store(); update(); } });
+      });
+      document.querySelectorAll('input[data-check]').forEach(function (box) {
+        box.checked = Boolean(saved.ticks[box.getAttribute('data-check')]);
+        box.addEventListener('change', function () {
+          if (box.checked) saved.ticks[box.getAttribute('data-check')] = 1;
+          else delete saved.ticks[box.getAttribute('data-check')];
+          store(); update();
+        });
+      });
+      document.querySelectorAll('[data-check-reset]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          button.closest('[data-check-list]').querySelectorAll('input[data-check]').forEach(function (box) {
+            box.checked = false;
+            delete saved.ticks[box.getAttribute('data-check')];
+          });
+          store(); update();
+        });
+      });
+      document.addEventListener('hub:line', update);
+      update();
+    })();
+  </script>
+</DealerHubLayout>

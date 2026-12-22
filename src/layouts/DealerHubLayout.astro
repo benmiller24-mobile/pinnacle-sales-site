@@ -2,6 +2,7 @@
 import Footer from '../components/Footer.astro';
 import SEOHead from '../components/SEOHead.astro';
 import { navGroups, activeHref } from '../data/dealerHub/nav';
+import { allLines, lineLabels } from '../data/dealerHub/delivery';
 import '../styles/dealer-hub-base.css';
 import '../styles/dealer-hub.css';
 
@@ -28,6 +29,10 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Questrial&display=swap" rel="stylesheet">
+  <!-- Apply the chosen cabinet line before the page paints, so nothing flashes. -->
+  <script is:inline>
+    try { var l = localStorage.getItem('pinnacle_hub_line'); if (l) document.documentElement.setAttribute('data-line', l); } catch (e) {}
+  </script>
   <slot name="head" />
 </head>
 <body class="dh">
@@ -45,6 +50,12 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       <div id="hub-search-results" class="hub-search-results" role="listbox" hidden></div>
     </div>
     <div class="hub-bar-actions">
+      <label class="hub-visually-hidden" for="hub-line">Cabinet line</label>
+      <select id="hub-line" class="hub-bar-select" title="Show only what applies to one cabinet line">
+        <option value="">All lines</option>
+        {allLines.map((l) => <option value={l}>{lineLabels[l]}</option>)}
+      </select>
+      <a class="hub-bar-link" id="rep-link" href="/dealer-hub/rep/" hidden>Rep page</a>
       <span class="hub-bar-name" id="dealer-name-display"></span>
       <button type="button" class="hub-bar-button" id="present-toggle" aria-pressed="false" title="Hide the menu and enlarge the text for screen sharing">Present</button>
       <a class="hub-bar-link" href="/">Main site</a>
@@ -148,6 +159,8 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
         Object.keys(data.watched).forEach(function (id) { state.watched[id] = data.watched[id]; });
         state.firstOrder = data.firstOrder || null;
         state.state = data.state || '';
+        var repLink = document.getElementById('rep-link');
+        if (repLink) repLink.hidden = data.role !== 'rep';
         showName(data.displayName);
         try { localStorage.setItem(WATCHED_KEY, JSON.stringify(state.watched)); } catch (e) {}
         paint();
@@ -196,6 +209,35 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
       });
       paint();
       progress();
+
+      // Cabinet line: one choice, kept in this browser, shared by the bar and the home page.
+      // Anything marked data-lines that does not include the chosen line is hidden by CSS.
+      var LINE_KEY = 'pinnacle_hub_line';
+      var LINE_NAMES = { shiloh: 'Shiloh', eclipse: 'Eclipse', aspect: 'Aspect' };
+      var lineSelect = document.getElementById('hub-line');
+      function setLine(value) {
+        var line = LINE_NAMES[value] ? value : '';
+        if (line) document.documentElement.setAttribute('data-line', line);
+        else document.documentElement.removeAttribute('data-line');
+        try { line ? localStorage.setItem(LINE_KEY, line) : localStorage.removeItem(LINE_KEY); } catch (e) {}
+        lineSelect.value = line;
+        document.querySelectorAll('input[name="hub-line-home"]').forEach(function (radio) { radio.checked = radio.value === line; });
+        document.querySelectorAll('.line-current').forEach(function (el) { el.textContent = line ? LINE_NAMES[line] + ' only' : 'all lines'; });
+        // Tell the reader when a list is shorter because of the line they picked.
+        document.querySelectorAll('.line-filter-note').forEach(function (note) {
+          var list = note.previousElementSibling;
+          note.hidden = !(line && list && list.querySelector('[data-lines]:not([data-lines~="' + line + '"])'));
+        });
+        document.dispatchEvent(new CustomEvent('hub:line', { detail: line }));
+      }
+      lineSelect.addEventListener('change', function () { setLine(lineSelect.value); });
+      document.querySelectorAll('input[name="hub-line-home"]').forEach(function (radio) {
+        radio.addEventListener('change', function () { if (radio.checked) setLine(radio.value); });
+      });
+      document.querySelectorAll('.line-reset').forEach(function (button) {
+        button.addEventListener('click', function () { setLine(''); });
+      });
+      setLine(document.documentElement.getAttribute('data-line') || '');
 
       // Presentation view: hides the menu and enlarges the text for screen sharing.
       var presentBtn = document.getElementById('present-toggle');

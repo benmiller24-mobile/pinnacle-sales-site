@@ -70,3 +70,15 @@ The import CSV accepts an optional `state` column. A change takes effect the nex
 
 - The dealer photo archive is its own page, `/dealer-hub/marketing/photos/`, built from the photo section of `src/legacy-hub/downloads.html`.
 - The video library shows one compact row per video; opening a row shows the player. `/dealer-hub/videos/#<video id>` opens that row.
+
+## How videos are delivered (December 2026 rebuild)
+
+Reps deliver the videos, one at a time, when a designer has the problem. The hub is where the link lands.
+
+- **`delivery.ts`** holds, for each video: the mistake it prevents (the page headline), its three rules, the lines it applies to, when a rep should send it, and a message to paste. `hold` hides a video from dealers.
+- **`/dealer-hub/videos/<id>/`** is the page a rep sends. It plays with captions on and writes the three rules under the player.
+- **`/dealer-hub/rep/`** is for reps only (accounts with `role rep`, set with `node scripts/dealer-hub-users.mjs role <username> rep`). It lists every video by moment with its message and a copy button.
+- **Personal links.** With a designer's email entered on the rep page, the copied link signs that designer in on click and records what they watch against their HubSpot contact. It needs `HUBSPOT_PRIVATE_APP_TOKEN` and works for 90 days for whoever holds it. Set `DEALER_HUB_LINK_EPOCH` (Unix seconds) to cancel every link made before that time. `scripts/dealer-hub-links.mjs` makes one from the command line.
+- **Video files** go in `public/dealer-hub/media/` as `<id>.mp4` (plus `.vtt` and `.jpg`). A video is playable when its file is there at build time. They are not committed while this repository is public; see the README in that folder.
+- **`checks.ts`** is the pre-send check and the confirmation check at `/dealer-hub/check/`. Each item is a rule from a video; keep the two files in step.
+- **Cabinet line.** The switch at the top hides anything marked `data-lines` for another line. Only videos, check items and rep rows are tagged so far; the older reference pages are not.

@@ -260,3 +260,29 @@ export const orderSteps = steps.filter((s) => s.number > 0);
 export const stepById = (id: StepId) => steps.find((s) => s.id === id)!;
 export const stepHref = (id: StepId) =>
   id === 'start' ? '/dealer-hub/start/' : `/dealer-hub/order/${id}/`;
+
+// ---------------------------------------------------------------------------
+// The hub home is organised by what a designer is doing right now, not by our
+// process. Each moment opens the step page that already holds its rules, videos
+// and forms.
+// ---------------------------------------------------------------------------
+export interface Moment {
+  step: StepId;
+  /** Said from the designer's side. */
+  label: string;
+  /** One line on what they will find. */
+  text: string;
+  /** Shown large on the home page. The rest sit under "After the order". */
+  primary: boolean;
+}
+
+export const moments: Moment[] = [
+  { step: 'sell-and-spec', label: 'I\u2019m selling a kitchen', text: 'Which line fits the job, what to show your customer, and what to tell them before they sign.', primary: true },
+  { step: 'prepare', label: 'I\u2019m designing it', text: 'Building the order in 2020 or on the PDF order form so every line says what you want built.', primary: true },
+  { step: 'quote', label: 'I\u2019m pricing it', text: 'Modification charges, no-charge options and custom quotes, so your number holds.', primary: true },
+  { step: 'send', label: 'I\u2019m about to send it', text: 'The pre-send check, what goes in the package and where it goes.', primary: true },
+  { step: 'confirmation', label: 'My confirmation arrived', text: 'You have one business day. What to read first, and how to send a change.', primary: true },
+  { step: 'delivery', label: 'It\u2019s shipping', text: 'Ship dates, arrival and what to do the day the truck shows up.', primary: false },
+  { step: 'fix-a-problem', label: 'Something went wrong', text: 'Parts, warranty requests and replacements.', primary: false },
+];
+export const momentFor = (id: StepId) => moments.find((m) => m.step === id);

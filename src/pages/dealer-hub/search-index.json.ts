@@ -1,7 +1,7 @@
 // One index for the hub-wide search box: steps, videos, forms, FAQs and pages.
 // Served under /dealer-hub/, so only signed-in dealers can fetch it.
 import type { APIRoute } from 'astro';
-import { steps, stepHref } from '../../data/dealerHub/steps';
+import { steps, stepHref, momentFor } from '../../data/dealerHub/steps';
 import { videos, videoHref, categoryLabels } from '../../data/dealerHub/videos';
 import { hubForms, hubFaqs, legacyPages } from '../../lib/dealerHub';
 
@@ -20,13 +20,14 @@ interface Entry {
 
 export const GET: APIRoute = () => {
   const entries: Entry[] = [
-    ...steps.map((s): Entry => ({ k: 'Step', t: s.number > 0 ? `${s.number}. ${s.title}` : s.title, u: stepHref(s.id), d: s.summary, x: (s.rules ?? []).join(' ') })),
+    { k: 'Page', t: 'Pre-send check', u: '/dealer-hub/check/', d: 'The short list to run before an order goes to the factory, and the one for the day your confirmation arrives.', x: 'checklist before you send confirmation acknowledgment one business day' },
+    ...steps.map((s): Entry => ({ k: 'Step', t: s.number > 0 ? `${s.number}. ${s.title}` : s.title, u: stepHref(s.id), d: s.summary, x: [momentFor(s.id)?.label ?? '', ...(s.rules ?? [])].join(' ') })),
     ...videos.map((v): Entry => ({
       k: 'Video',
       t: v.title,
-      u: v.status === 'live' ? videoHref(v) : `${stepHref(v.step)}#coming`,
-      d: v.status === 'live' ? v.description : `In production. ${v.description}`,
-      x: [categoryLabels[v.category], ...(v.chapters ?? []).map((c) => c.label)].join(' '),
+      u: v.status === 'planned' ? `${stepHref(v.step)}#coming` : videoHref(v),
+      d: v.status === 'planned' ? `In production. ${v.description}` : v.description,
+      x: [categoryLabels[v.category], v.problem ?? '', ...(v.rules ?? []), ...(v.chapters ?? []).map((c) => c.label)].join(' '),
     })),
     ...hubForms().map((f): Entry => ({ k: 'Form', t: `${f.name} (${f.brand})`, u: f.href, x: f.category.replace(/-/g, ' ') })),
     ...hubFaqs().map((f): Entry => ({ k: 'FAQ', t: f.q, u: '/dealer-hub/faq/', d: f.a.slice(0, 140) + (f.a.length > 140 ? '…' : '') })),

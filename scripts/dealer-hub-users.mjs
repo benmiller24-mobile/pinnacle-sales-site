@@ -10,6 +10,7 @@
 //   node scripts/dealer-hub-users.mjs add   <username> "<Display Name>" [STATE]   # prints a new password once
 //       STATE is the dealer's two-letter state (CO, CA…). It decides which rep the hub shows them.
 //   node scripts/dealer-hub-users.mjs state <username> <STATE>            # set or change the state
+//   node scripts/dealer-hub-users.mjs role  <username> rep|dealer         # rep = Pinnacle staff: opens the rep area, can make personal links
 //   node scripts/dealer-hub-users.mjs reset <username>                    # prints a new password once
 //   node scripts/dealer-hub-users.mjs remove <username>
 //   node scripts/dealer-hub-users.mjs list
@@ -22,7 +23,7 @@
 // stored. Nothing is written to the repo.
 import { readFileSync } from 'node:fs';
 import { getStore } from '@netlify/blobs';
-import { USERS_STORE, normalizeUsername, normalizeState, hashPassword, generatePassword } from '../netlify/lib/dealer-hub-auth.mjs';
+import { USERS_STORE, normalizeUsername, normalizeState, normalizeRole, hashPassword, generatePassword } from '../netlify/lib/dealer-hub-auth.mjs';
 
 const siteID = process.env.NETLIFY_SITE_ID;
 const token = process.env.NETLIFY_AUTH_TOKEN;
@@ -57,11 +58,12 @@ function parseCsv(text) {
 
 const csvCell = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
-async function setAccount(username, displayName, state) {
+async function setAccount(username, displayName, state, role) {
   const password = generatePassword();
   const record = { displayName, hash: await hashPassword(password), updatedAt: new Date().toISOString() };
   const code = normalizeState(state);
   if (code) record.state = code;
+  if (normalizeRole(role)) record.role = 'rep';
   await store.setJSON(username, record);
   return password;
 }
@@ -81,7 +83,7 @@ switch (cmd) {
     const username = normalizeUsername(a1);
     const existing = await store.get(username, { type: 'json' });
     if (!existing) throw new Error(`No account: ${username}`);
-    const password = await setAccount(username, existing.displayName || username, existing.state);
+    const password = await setAccount(username, existing.displayName || username, existing.state, existing.role);
     console.log(`${username}  →  ${password}`);
     break;
   }
@@ -95,6 +97,16 @@ switch (cmd) {
     console.log(`${username}  →  ${code} (takes effect the next time they sign in)`);
     break;
   }
+  case 'role': {
+    const username = normalizeUsername(a1);
+    if (!username || !['rep', 'dealer'].includes(String(a2).toLowerCase())) throw new Error('Usage: role <username> rep|dealer');
+    const existing = await store.get(username, { type: 'json' });
+    if (!existing) throw new Error(`No account: ${username}`);
+    const { role: _old, ...rest } = existing;
+    await store.setJSON(username, normalizeRole(a2) ? { ...rest, role: 'rep' } : rest);
+    console.log(`${username}  →  ${normalizeRole(a2) || 'dealer'} (takes effect the next time they sign in)`);
+    break;
+  }
   case 'remove': {
     const username = normalizeUsername(a1);
     await store.delete(username);
@@ -105,7 +117,7 @@ switch (cmd) {
     const { blobs } = await store.list();
     for (const b of blobs) {
       const acct = await store.get(b.key, { type: 'json' });
-      console.log(`${b.key}\t${acct?.displayName || ''}\t${acct?.state || ''}\t${acct?.updatedAt || ''}`);
+      console.log(`${b.key}\t${acct?.displayName || ''}\t${acct?.state || ''}\t${acct?.role || 'dealer'}\t${acct?.updatedAt || ''}`);
     }
     break;
   }
@@ -126,6 +138,6 @@ switch (cmd) {
     break;
   }
   default:
-    console.error('Commands: add | reset | state | remove | list | import   (see header of this file)');
+    console.error('Commands: add | reset | state | role | remove | list | import   (see header of this file)');
     process.exit(1);
 }

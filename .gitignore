@@ -10,3 +10,9 @@ Icon?
 .env
 .env.*
 !.env.example
+
+# Dealer training media. This repository is public and these videos show order
+# documents, so the files are placed at deploy time and never committed.
+# Remove these two lines if the repository is made private.
+public/dealer-hub/media/*
+!public/dealer-hub/media/README.md

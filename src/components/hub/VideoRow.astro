@@ -1,0 +1,28 @@
+---
+// One video as a compact link to its own page. Leads with the mistake it prevents.
+import type { HubVideo } from '../../data/dealerHub/videos';
+import { videoHref } from '../../data/dealerHub/videos';
+import { allLines, lineLabels } from '../../data/dealerHub/delivery';
+import { durationLabel } from '../../lib/dealerHub';
+
+export interface Props {
+  video: HubVideo;
+}
+const { video } = Astro.props;
+const everyLine = video.lines.length === allLines.length;
+const ready = video.status === 'live';
+---
+
+<a class="vrow" href={videoHref(video)} data-lines={video.lines.join(' ')} data-video-row={video.id}>
+  {video.poster ? <img src={video.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /> : <span class="vrow-blank" aria-hidden="true"></span>}
+  <span class="vrow-text">
+    <strong>{video.problem ?? video.title}</strong>
+    {video.problem && <span class="vrow-title">{video.title}</span>}
+    <span class="vrow-meta">
+      {ready ? durationLabel(video) : 'Video coming · read the three rules'}
+      {!everyLine && <span> · {video.lines.map((l) => lineLabels[l]).join(' and ')} only</span>}
+      {video.firstOrder && <span class="badge">First order</span>}
+      <span class="watched" data-watched-for={video.id} hidden> · ✓ Watched</span>
+    </span>
+  </span>
+</a>

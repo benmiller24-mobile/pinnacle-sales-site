@@ -1,0 +1,197 @@
+---
+// For Pinnacle reps only (the gate refuses everyone else). Every video with the
+// moment to send it and a message ready to paste. Reps deliver the videos one at a
+// time; this page is how.
+import DealerHubLayout from '../../../layouts/DealerHubLayout.astro';
+import { everyVideo, firstOrderVideos, videoHref, type HubVideo } from '../../../data/dealerHub/videos';
+import { moments, stepById } from '../../../data/dealerHub/steps';
+import { allLines, lineLabels } from '../../../data/dealerHub/delivery';
+import { durationLabel } from '../../../lib/dealerHub';
+
+const built = everyVideo.filter((v) => v.status !== 'planned');
+const planned = everyVideo.filter((v) => v.status === 'planned');
+const groups = [
+  ...moments.map((m) => ({ label: m.label, videos: built.filter((v) => v.step === m.step) })),
+  { label: 'New dealers', videos: built.filter((v) => v.step === 'start') },
+].filter((g) => g.videos.length > 0);
+
+const order = (a: HubVideo, b: HubVideo) =>
+  Number(Boolean(a.hold)) - Number(Boolean(b.hold)) || Number(b.status === 'live') - Number(a.status === 'live') || (a.seriesNumber ?? 999) - (b.seriesNumber ?? 999);
+
+const sendable = built.filter((v) => !v.hold && v.status === 'live').length;
+const held = built.filter((v) => v.hold).length;
+const noFile = built.filter((v) => !v.hold && v.status !== 'live').length;
+---
+
+<DealerHubLayout title="Send this when" description="For Pinnacle reps: which video to send, when, and what to say." activeHref="/dealer-hub/rep/">
+  <p class="hub-eyebrow">Pinnacle reps only</p>
+  <h1>Send this when…</h1>
+  <p class="page-subtitle">Find the moment, copy the message, paste it into your reply. One video at a time, when the designer has the problem.</p>
+
+  <section class="rep-to" aria-labelledby="rep-to-heading">
+    <h2 id="rep-to-heading">Who are you sending to?</h2>
+    <label for="rep-email">Designer’s email</label>
+    <div class="rep-to-row">
+      <input id="rep-email" type="email" inputmode="email" autocomplete="off" placeholder="designer@dealership.com" />
+      <button type="button" class="hub-button secondary" id="rep-clear">Clear</button>
+    </div>
+    <p class="rep-to-note" id="rep-to-note">With an email, the link you copy opens the video already signed in and records that they watched it. Without one, you copy the plain link and the designer has to sign in.</p>
+  </section>
+
+  <div class="vl-controls">
+    <label class="vl-search-label">Find a video
+      <input id="rep-search" type="search" placeholder="Try grain, cover sheet, glass, late change…" />
+    </label>
+  </div>
+  <p id="rep-count" aria-live="polite">{sendable} ready to send{noFile > 0 && ` · ${noFile} waiting on a video file`}{held > 0 && ` · ${held} on hold`}</p>
+
+  <section class="rep-group" data-rep-group>
+    <h2 class="hub-section">A new designer, in this order</h2>
+    <p class="hub-section-note">The six to send before a first order, one per email. The hub tells you when they have watched all six.</p>
+    <ol class="rep-series">
+      {firstOrderVideos.map((v) => (
+        <li><a href={`#send-${v.id}`}>{v.title}</a> <span>{durationLabel(v)}{v.status !== 'live' && ' · no file yet'}{v.hold && ' · on hold'}</span></li>
+      ))}
+    </ol>
+  </section>
+
+  {groups.map((group) => (
+    <section class="rep-group" data-rep-group>
+      <h2 class="hub-section">{group.label}</h2>
+      {[...group.videos].sort(order).map((v) => {
+        const everyLine = v.lines.length === allLines.length;
+        const ready = v.status === 'live' && !v.hold;
+        return (
+          <article class:list={['rep-row', { 'is-held': Boolean(v.hold), 'is-waiting': v.status !== 'live' }]} id={`send-${v.id}`} data-lines={v.lines.join(' ')}
+            data-search={[v.title, v.problem ?? '', v.sendWhen ?? '', v.description, ...(v.rules ?? [])].join(' ').toLowerCase()}>
+            <p class="rep-when">{v.sendWhen ?? v.description}</p>
+            <p class="rep-meta">
+              {v.hold ? <strong>{v.title}</strong> : <a href={videoHref(v)}>{v.title}</a>} · {durationLabel(v)}
+              {!everyLine && <span> · {v.lines.map((l) => lineLabels[l]).join(' and ')} only</span>}
+              {v.draft && <span class="rep-flag">Draft: not signed off</span>}
+              {v.status !== 'live' && <span class="rep-flag warn">No video file yet: the page shows the rules and script</span>}
+              {v.hold && <span class="rep-flag stop">On hold: do not send</span>}
+            </p>
+            {v.hold && <p class="rep-hold">{v.hold}</p>}
+            {!v.hold && v.message && (
+              <>
+                <label class="hub-visually-hidden" for={`msg-${v.id}`}>Message for {v.title}</label>
+                <textarea id={`msg-${v.id}`} class="rep-message" rows="3" data-path={videoHref(v)}>{v.message}</textarea>
+                <p class="rep-actions">
+                  <button type="button" class="hub-button" data-copy="message" data-for={`msg-${v.id}`}>Copy message and link</button>
+                  <button type="button" class="hub-button secondary" data-copy="link" data-for={`msg-${v.id}`}>Copy link only</button>
+                  <span class="rep-status" role="status" aria-live="polite"></span>
+                </p>
+              </>
+            )}
+            {v.rules && (
+              <details>
+                <summary>The three rules it teaches</summary>
+                <ol>{v.rules.map((r) => <li>{r}</li>)}</ol>
+              </details>
+            )}
+            {v.internalNote && (
+              <details>
+                <summary>Open questions on this video</summary>
+                <p>{v.internalNote}</p>
+              </details>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  ))}
+  <p id="rep-empty" hidden>Nothing matches. Clear the search, or check the line selected at the top of the page.</p>
+
+  {planned.length > 0 && (
+    <details class="hub-more">
+      <summary>{planned.length} videos not built yet</summary>
+      <ul class="upcoming-list">
+        {planned.map((v) => (
+          <li><strong>{v.title}</strong><span class="state">{stepById(v.step).title}</span><span class="desc">{v.description}</span></li>
+        ))}
+      </ul>
+    </details>
+  )}
+
+  <script is:inline slot="scripts">
+    (function () {
+      var EMAIL_KEY = 'pinnacle_hub_rep_to';
+      var emailInput = document.getElementById('rep-email');
+      var note = document.getElementById('rep-to-note');
+      var links = {}; // email + path -> personal link, for this page view
+      try { emailInput.value = sessionStorage.getItem(EMAIL_KEY) || ''; } catch (e) {}
+      emailInput.addEventListener('input', function () { try { sessionStorage.setItem(EMAIL_KEY, emailInput.value.trim()); } catch (e) {} });
+      document.getElementById('rep-clear').addEventListener('click', function () {
+        emailInput.value = ''; try { sessionStorage.removeItem(EMAIL_KEY); } catch (e) {}
+        emailInput.focus();
+      });
+
+      function copy(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+        return new Promise(function (resolve, reject) {
+          var area = document.createElement('textarea');
+          area.value = text; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.appendChild(area); area.select();
+          try { document.execCommand('copy') ? resolve() : reject(new Error('copy')); } catch (e) { reject(e); }
+          document.body.removeChild(area);
+        });
+      }
+      // A personal link when there is an email, the plain address when there is not.
+      function linkFor(path) {
+        var plain = location.origin + path;
+        var email = emailInput.value.trim().toLowerCase();
+        if (!email) return Promise.resolve({ url: plain, personal: false });
+        var key = email + ' ' + path;
+        if (links[key]) return Promise.resolve({ url: links[key], personal: true });
+        return fetch('/api/dealer-hub/link', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, path: path })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.ok && data.url) { links[key] = data.url; return { url: data.url, personal: true, expires: data.expires }; }
+            return { url: plain, personal: false, problem: data.error || 'The personal link could not be made.' };
+          });
+        }).catch(function () { return { url: plain, personal: false, problem: 'The personal link could not be made.' }; });
+      }
+      document.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var area = document.getElementById(button.getAttribute('data-for'));
+          var status = button.parentNode.querySelector('.rep-status');
+          status.textContent = 'Working…';
+          linkFor(area.getAttribute('data-path')).then(function (link) {
+            var text = button.getAttribute('data-copy') === 'link' ? link.url : area.value.trim() + '\n\n' + link.url;
+            return copy(text).then(function () {
+              status.textContent = link.personal
+                ? 'Copied with a personal link for ' + emailInput.value.trim() + (link.expires ? ' (works until ' + link.expires + ').' : '.')
+                : 'Copied with the plain link. ' + (link.problem ? link.problem + ' ' : '') + 'They will need to sign in.';
+            });
+          }).catch(function () { status.textContent = 'Could not copy. Select the text and copy it by hand.'; });
+        });
+      });
+
+      var search = document.getElementById('rep-search');
+      var rows = Array.prototype.slice.call(document.querySelectorAll('.rep-row'));
+      function filter() {
+        var q = search.value.trim().toLowerCase();
+        var line = document.documentElement.getAttribute('data-line') || '';
+        var shown = 0;
+        rows.forEach(function (row) {
+          var show = (!q || row.getAttribute('data-search').indexOf(q) !== -1) &&
+            (!line || (' ' + row.getAttribute('data-lines') + ' ').indexOf(' ' + line + ' ') !== -1);
+          row.hidden = !show;
+          if (show) shown++;
+        });
+        document.querySelectorAll('[data-rep-group]').forEach(function (group) {
+          var any = group.querySelector('.rep-row:not([hidden])') || (!q && group.querySelector('.rep-series'));
+          group.hidden = !any;
+        });
+        document.getElementById('rep-empty').hidden = shown > 0;
+      }
+      search.addEventListener('input', filter);
+      document.addEventListener('hub:line', filter);
+      filter();
+    })();
+  </script>
+</DealerHubLayout>

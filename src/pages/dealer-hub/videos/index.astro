@@ -20,7 +20,7 @@ const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filte
 ---
 
 <DealerHubLayout title="Video Library" description="Every Pinnacle Sales dealer training video, searchable by topic and chapter.">
-  <h1>Video Library</h1>
+  <h1>All videos</h1>
   <p class="page-subtitle">Find a little help with the task in front of you. Watch a chapter, then try it on your own project.</p>
 
   <aside class="library-note">
@@ -46,8 +46,8 @@ const categories = (Object.keys(categoryLabels) as HubVideo['category'][]).filte
     {live.map((v) => {
       const step = stepById(v.step);
       return (
-        <details class="vl-row" id={`row-${v.id}`} data-video={v.id} data-cat={v.category}
-          data-search={[v.title, v.description, v.apply ?? '', categoryLabels[v.category], step.title, ...(v.chapters ?? []).map((c) => c.label)].join(' ').toLowerCase()}>
+        <details class="vl-row" id={`row-${v.id}`} data-video={v.id} data-cat={v.category} data-lines={v.lines.join(' ')}
+          data-search={[v.title, v.problem ?? '', ...(v.rules ?? []), v.description, v.apply ?? '', categoryLabels[v.category], step.title, ...(v.chapters ?? []).map((c) => c.label)].join(' ').toLowerCase()}>
           <summary>
             {v.poster ? <img src={v.poster} alt="" width="160" height="90" loading="lazy" decoding="async" /> : <span class="vl-thumb-blank" aria-hidden="true"></span>}
             <span class="vl-row-text">
