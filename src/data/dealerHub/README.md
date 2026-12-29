@@ -44,6 +44,24 @@ A finished video is recorded against the signed-in account by `netlify/functions
 
 Checks: `npm run test:hub`.
 
+## Help desk (AI assistant)
+
+A signed-in designer can ask a question in the "Ask a question" panel. It is an AI assistant and says so on every answer.
+
+**It is off.** It runs only when both `DEALER_HUB_HELP_ENABLED=1` and `ANTHROPIC_API_KEY` are set in Netlify. Until then nothing shows in the hub.
+
+- **What it reads:** `src/pages/dealer-hub/help-kb.json.ts` builds its reading list from the same data as the pages: steps, videos (rules, chapters, transcripts), the two checklists, FAQs, forms and the reference pages. Add a video or a rule and it knows it at the next build. Rep-only fields are never included.
+- **What it covers:** ordering and confirmations, how custom quotes and charges work, 2020, product and specs.
+- **What it hands to a person:** pricing for a dealership, anything about one particular order, dates for a real job, warranty and credit decisions, anything the hub does not cover. The rules are the `RULES` text in `netlify/lib/dealer-hub-help.mjs`.
+- **Where a handed-off question goes:** a HubSpot ticket on the designer's contact and company (`DEALER_HUB_HELP_TICKET_PIPELINE`, `_STAGE`, `_OWNER_ID`). If the HubSpot token cannot write tickets, a note goes on the contact instead. Set `DEALER_HUB_HELP_ALERT_TO` to also send an email. The designer is told who has the question and is never given a reply time.
+- **Every question is kept** in the `dealer-hub-help` blob store (`questions/<id>`), answered or not, so the questions designers ask can be read back.
+- **Limits:** 30 questions a day per account and 400 a day in total, both adjustable. Rep sign-ins get answers but never create tickets.
+- **The function:** `netlify/functions/dealer-hub-help.mts`. The panel: `src/components/hub/HelpDesk.astro`.
+
+**Before switching it on:** give the HubSpot private app the tickets scope, decide which ticket pipeline these land in (today the only one is Warranty Claims), sign in as a rep and ask it twenty real questions.
+
+Checks: `npm run build && npm run test:help`.
+
 ## Pages folded into the steps
 
 Ordering SOPs, Project Workflows, Training and 2020 / ProKitchen Training are no longer pages. Their content appears on the step pages (see `procedure` and `practice` in `steps.ts`), and their old addresses redirect.

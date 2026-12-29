@@ -1,6 +1,7 @@
 ---
 import Footer from '../components/Footer.astro';
 import SEOHead from '../components/SEOHead.astro';
+import HelpDesk from '../components/hub/HelpDesk.astro';
 import { navGroups, activeHref } from '../data/dealerHub/nav';
 import { allLines, lineLabels } from '../data/dealerHub/delivery';
 import '../styles/dealer-hub-base.css';
@@ -104,6 +105,9 @@ const current = activeOverride ?? activeHref(Astro.url.pathname);
   <div id="auth-loading" class="auth-loading dh">
     <p>Verifying access…</p>
   </div>
+
+  <!-- AI help desk. Shows nothing unless it is switched on in Netlify (see the component). -->
+  <HelpDesk />
 
   <Footer />
 

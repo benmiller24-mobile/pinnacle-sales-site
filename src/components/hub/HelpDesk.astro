@@ -1,0 +1,319 @@
+---
+// The Dealer Hub help desk: an AI assistant a signed-in designer can ask a question.
+//
+// Nothing here shows until /api/dealer-hub/help says the help desk is switched on
+// (DEALER_HUB_HELP_ENABLED=1 and ANTHROPIC_API_KEY in Netlify). Until then the hub looks
+// exactly as it did.
+//
+// Three things are fixed on purpose and should not be softened:
+//   1. Every answer is labelled "AI answer" and the panel says it is an AI, not a person.
+//   2. The panel says questions are saved and who sees them.
+//   3. The designer can send any answer to a person with one button.
+// The rules for what it may answer are in netlify/lib/dealer-hub-help.mjs.
+
+const examples = [
+  'What happens when my cover sheet and my 2020 report disagree?',
+  'How long do I have to change an order after the confirmation arrives?',
+  'In what order are charges added to a custom quote?',
+];
+---
+
+<div class="hub-help" id="hub-help" hidden>
+  <button type="button" class="hub-help-open" id="hub-help-open" aria-expanded="false" aria-controls="hub-help-panel">
+    <span class="hub-help-badge" aria-hidden="true">AI</span>
+    <span>Ask a question</span>
+  </button>
+
+  <section class="hub-help-panel" id="hub-help-panel" role="dialog" aria-modal="false" aria-labelledby="hub-help-title" hidden>
+    <header class="hub-help-head">
+      <h2 id="hub-help-title">Help desk <span class="hub-help-badge">AI assistant</span></h2>
+      <button type="button" class="hub-help-close" id="hub-help-close" aria-label="Close the help desk">Close</button>
+    </header>
+
+    <!-- The full notice shows until the first question. After that the short one stays in view,
+         so the label never scrolls away and the answers keep their room. -->
+    <p class="hub-help-notice" id="hub-help-notice">
+      <span class="hub-help-notice-full">
+        You are asking an AI assistant, not a person. It answers from the videos and guides in this hub, and it can be wrong, so check anything that matters against the page it points to.
+        It cannot see your orders and does not give pricing or dates. Those go to <span data-help-person>the Pinnacle Sales team</span>.
+        Your questions are saved so the team can follow up.
+      </span>
+      <span class="hub-help-notice-short">An AI assistant, not a person. It can be wrong. Your questions are saved so the team can follow up.</span>
+    </p>
+
+    <div class="hub-help-log" id="hub-help-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+    <div class="hub-help-examples" id="hub-help-examples">
+      <p>Try one of these:</p>
+      {examples.map((q) => <button type="button" class="hub-help-example" data-help-example={q}>{q}</button>)}
+    </div>
+
+    <form class="hub-help-form" id="hub-help-form" novalidate>
+      <label class="hub-visually-hidden" for="hub-help-input">Your question</label>
+      <textarea id="hub-help-input" rows="2" maxlength="600" placeholder="Ask about ordering, custom quotes, 2020 or product" required></textarea>
+      <button type="submit" class="hub-help-send" id="hub-help-send">Ask</button>
+    </form>
+    <p class="hub-help-foot">Covers ordering, confirmations, custom quotes, 2020 and product. Leave out customer names and card numbers.</p>
+  </section>
+</div>
+
+<style is:global>
+  .hub-help { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 70; font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif; }
+  .hub-help[hidden], .hub-help [hidden] { display: none !important; }
+  html.hub-present .hub-help { display: none !important; }
+
+  .hub-help-badge { display: inline-block; padding: .1rem .45rem; border-radius: 3px; background: #826447; color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
+
+  .hub-help-open { display: inline-flex; align-items: center; gap: .55rem; min-height: 48px; padding: 0 1.1rem 0 .8rem; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .hub-help-open:hover { background: #000; }
+  .hub-help-open:focus-visible, .hub-help-close:focus-visible, .hub-help-send:focus-visible, .hub-help-example:focus-visible, .hub-help-person:focus-visible, .hub-help-form textarea:focus-visible { outline: 3px solid #826447; outline-offset: 2px; }
+
+  .hub-help-panel { position: absolute; right: 0; bottom: 0; width: min(420px, calc(100vw - 2.5rem)); max-height: min(640px, calc(100vh - 2.5rem)); display: flex; flex-direction: column; background: #fff; color: #1a1a1a; border: 1px solid #d6d6d6; border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.28); overflow: hidden; }
+  .hub-help-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; background: #111; color: #fff; }
+  .hub-help-head h2 { margin: 0; font-family: 'Questrial', 'Assistant', sans-serif; font-size: 1.05rem; font-weight: 400; color: #fff; }
+  .hub-help-head h2 .hub-help-badge { margin-left: .4rem; }
+  .hub-help-close { min-height: 36px; padding: 0 .7rem; border: 1px solid rgba(255,255,255,.45); border-radius: 4px; background: transparent; color: #fff; font: inherit; font-size: .9rem; cursor: pointer; }
+  .hub-help-close:hover { background: rgba(255,255,255,.14); }
+
+  .hub-help-notice { margin: 0; padding: .7rem .9rem; background: #f5f0eb; border-bottom: 1px solid #e3dbd2; font-size: .88rem; line-height: 1.45; color: #333; }
+  .hub-help-notice-short, .hub-help-panel.has-messages .hub-help-notice-full { display: none; }
+  .hub-help-panel.has-messages .hub-help-notice-short { display: inline; }
+  .hub-help-panel.has-messages .hub-help-notice { padding: .45rem .9rem; font-size: .82rem; }
+  .hub-help-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: .2rem .9rem; }
+  .hub-help-log:empty { display: none; }
+
+  .hub-help-msg { margin: .8rem 0; font-size: .97rem; line-height: 1.5; }
+  .hub-help-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hub-help-msg .who { display: block; margin-bottom: .2rem; font-size: .76rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #666; }
+  .hub-help-msg.you { padding: .6rem .75rem; border-radius: 8px; background: #f1f1f1; }
+  .hub-help-msg.ai .who { color: #826447; }
+  .hub-help-msg.error p { color: #8a1c1c; }
+  .hub-help-sources { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .9rem; }
+  .hub-help-sources li { margin: .15rem 0; }
+  .hub-help-sources a { color: #253c35; font-weight: 600; }
+  .hub-help-handoff { margin-top: .55rem; padding: .55rem .7rem; border-left: 3px solid #826447; background: #f5f0eb; font-size: .9rem; }
+  .hub-help-handoff a { color: #253c35; font-weight: 600; }
+  .hub-help-person { margin-top: .5rem; min-height: 40px; padding: 0 .8rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: #1a1a1a; font: inherit; font-size: .9rem; cursor: pointer; }
+  .hub-help-person:hover { background: #f5f0eb; }
+  .hub-help-person[disabled] { opacity: .6; cursor: default; }
+
+  .hub-help-examples { padding: .6rem .9rem 0; }
+  .hub-help-examples p { margin: 0 0 .35rem; font-size: .85rem; color: #666; }
+  .hub-help-example { display: block; width: 100%; margin: 0 0 .35rem; padding: .5rem .65rem; border: 1px solid #d6d6d6; border-radius: 6px; background: #fff; color: #1a1a1a; font: inherit; font-size: .92rem; text-align: left; cursor: pointer; }
+  .hub-help-example:hover { background: #f5f0eb; }
+
+  .hub-help-form { display: flex; gap: .5rem; align-items: flex-end; padding: .7rem .9rem .3rem; border-top: 1px solid #ececec; }
+  .hub-help-form textarea { flex: 1 1 auto; min-height: 48px; max-height: 140px; padding: .55rem .65rem; border: 1px solid #999; border-radius: 6px; font: inherit; font-size: 1rem; line-height: 1.4; resize: vertical; }
+  .hub-help-send { min-height: 48px; padding: 0 1.1rem; border: 0; border-radius: 6px; background: #111; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .hub-help-send[disabled] { opacity: .55; cursor: default; }
+  .hub-help-foot { margin: 0; padding: 0 .9rem .7rem; font-size: .8rem; color: #666; }
+
+  @media (max-width: 600px) {
+    .hub-help { right: .75rem; bottom: .75rem; }
+    .hub-help-panel { position: fixed; right: 0; left: 0; bottom: 0; width: auto; max-height: 88vh; border-radius: 12px 12px 0 0; }
+  }
+  @media print { .hub-help { display: none !important; } }
+</style>
+
+<script is:inline>
+  (function () {
+    // Display only. What may be asked, by whom and how often is decided on the server
+    // (netlify/functions/dealer-hub-help.mts); nothing here is a check.
+    var API = '/api/dealer-hub/help';
+    var STATE_KEY = 'pinnacle_hub_help_on';
+    var LOG_KEY = 'pinnacle_hub_help_log';
+    var root = document.getElementById('hub-help');
+    if (!root || !window.fetch) return;
+
+    var openBtn = document.getElementById('hub-help-open');
+    var closeBtn = document.getElementById('hub-help-close');
+    var panel = document.getElementById('hub-help-panel');
+    var log = document.getElementById('hub-help-log');
+    var examples = document.getElementById('hub-help-examples');
+    var form = document.getElementById('hub-help-form');
+    var input = document.getElementById('hub-help-input');
+    var send = document.getElementById('hub-help-send');
+
+    var person = null;
+    var messages = []; // { role: 'user' | 'assistant', text, id?, sources?, handoff?, error? }
+    var busy = false;
+
+    function read(key) { try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+    function write(key, value) { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function showPerson() {
+      if (!person) return;
+      root.querySelectorAll('[data-help-person]').forEach(function (node) {
+        node.textContent = person.name + (person.role ? ', ' + person.role + ',' : '') + ' at Pinnacle Sales';
+      });
+    }
+
+    function contactLine() {
+      var line = el('span');
+      if (!person) return line;
+      line.appendChild(document.createTextNode(' To reach ' + person.name + ' directly: '));
+      var tel = el('a', '', person.phoneDisplay); tel.href = 'tel:' + person.phone;
+      var mail = el('a', '', person.email); mail.href = 'mailto:' + person.email;
+      line.appendChild(tel); line.appendChild(document.createTextNode(' or ')); line.appendChild(mail); line.appendChild(document.createTextNode('.'));
+      return line;
+    }
+
+    function handoffBox(m) {
+      var box = el('div', 'hub-help-handoff');
+      var name = person ? person.name : 'the Pinnacle Sales team';
+      var text;
+      if (m.handoff.rep) text = 'Rep sign-ins are for testing, so this was not sent to anyone. A dealer\u2019s question would go to ' + name + '.';
+      else if (m.handoff.sent) text = (m.handoff.why ? m.handoff.why + ' ' : '') + 'Your question has been sent to ' + name + '.';
+      else text = (m.handoff.why ? m.handoff.why + ' ' : '') + 'Your question could not be sent on from here.';
+      box.appendChild(document.createTextNode(text));
+      if (!m.handoff.rep) box.appendChild(contactLine());
+      return box;
+    }
+
+    function renderMessage(m) {
+      var wrap = el('div', 'hub-help-msg ' + (m.role === 'user' ? 'you' : 'ai') + (m.error ? ' error' : ''));
+      // Every answer carries the label. It is part of the answer, not decoration.
+      wrap.appendChild(el('span', 'who', m.role === 'user' ? 'You asked' : 'AI answer'));
+      wrap.appendChild(el('p', '', m.text));
+      if (m.role === 'assistant') {
+        if (m.sources && m.sources.length) {
+          var list = el('ul', 'hub-help-sources');
+          m.sources.forEach(function (s) {
+            var li = el('li');
+            li.appendChild(document.createTextNode(s.k + ': '));
+            var a = el('a', '', s.t);
+            // Only hub pages are ever linked, whatever the server sent.
+            a.href = typeof s.u === 'string' && s.u.indexOf('/dealer-hub/') === 0 ? s.u : '/dealer-hub/dashboard/';
+            li.appendChild(a);
+            list.appendChild(li);
+          });
+          wrap.appendChild(list);
+        }
+        if (m.handoff) wrap.appendChild(handoffBox(m));
+        else if (m.id) {
+          var button = el('button', 'hub-help-person', 'Send this to a person instead');
+          button.type = 'button';
+          button.addEventListener('click', function () { toPerson(m, button); });
+          wrap.appendChild(button);
+        }
+      }
+      return wrap;
+    }
+
+    function render() {
+      log.textContent = '';
+      messages.forEach(function (m) { log.appendChild(renderMessage(m)); });
+      examples.hidden = messages.length > 0;
+      panel.classList.toggle('has-messages', messages.length > 0);
+      log.scrollTop = log.scrollHeight;
+      write(LOG_KEY, messages.slice(-12));
+    }
+
+    function setBusy(on) {
+      busy = on;
+      send.disabled = on;
+      send.textContent = on ? 'Asking\u2026' : 'Ask';
+      input.readOnly = on;
+    }
+
+    function post(body) {
+      return fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { status: res.status, data: data }; }); });
+    }
+
+    function ask(question) {
+      question = (question || '').trim();
+      if (!question || busy) return;
+      // Earlier turns give a follow-up its context. Failed turns are left out.
+      var history = [];
+      for (var i = 0; i < messages.length - 1; i++) {
+        if (messages[i].role === 'user' && messages[i + 1].role === 'assistant' && !messages[i + 1].error) {
+          history.push({ role: 'user', text: messages[i].text }, { role: 'assistant', text: messages[i + 1].text });
+          i++;
+        }
+      }
+      messages.push({ role: 'user', text: question });
+      render();
+      input.value = '';
+      setBusy(true);
+      post({ question: question, history: history.slice(-6), page: location.pathname, line: document.documentElement.getAttribute('data-line') || '' })
+        .then(function (r) {
+          if (r.data && r.data.person) { person = r.data.person; showPerson(); }
+          if (r.status === 200 && r.data.answer) {
+            messages.push({ role: 'assistant', text: r.data.answer, id: r.data.id, sources: r.data.sources || [], handoff: r.data.handoff || null });
+          } else if (r.status === 401) {
+            messages.push({ role: 'assistant', error: true, text: 'Your sign-in has ended. Sign in again to ask a question.' });
+          } else {
+            messages.push({ role: 'assistant', error: true, text: (r.data && r.data.error) || 'The help desk could not answer just now.', id: r.data && r.data.canHandoff ? r.data.id : undefined });
+          }
+        })
+        .catch(function () {
+          messages.push({ role: 'assistant', error: true, text: 'The help desk could not be reached. Check your connection and try again.' });
+        })
+        .then(function () { setBusy(false); render(); input.focus(); });
+    }
+
+    function toPerson(m, button) {
+      if (busy) return;
+      button.disabled = true;
+      button.textContent = 'Sending\u2026';
+      post({ action: 'handoff', id: m.id })
+        .then(function (r) {
+          if (r.data && r.data.person) { person = r.data.person; showPerson(); }
+          var result = (r.status === 200 && r.data.handoff) || { sent: false };
+          m.handoff = { sent: !!result.sent, rep: !!result.rep, why: '' };
+        })
+        .catch(function () { m.handoff = { sent: false, why: '' }; })
+        // The button that was pressed is redrawn as a status line, so put the focus somewhere real.
+        .then(function () { render(); input.focus(); });
+    }
+
+    function setOpen(open) {
+      panel.hidden = !open;
+      openBtn.hidden = open;
+      openBtn.setAttribute('aria-expanded', String(open));
+      if (open) { render(); input.focus(); } else { openBtn.focus(); }
+    }
+
+    openBtn.addEventListener('click', function () { setOpen(true); });
+    closeBtn.addEventListener('click', function () { setOpen(false); });
+    // On the document, not the panel: after an answer is redrawn the focus may sit on the page.
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+    form.addEventListener('submit', function (event) { event.preventDefault(); ask(input.value); });
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); ask(input.value); }
+    });
+    root.querySelectorAll('[data-help-example]').forEach(function (button) {
+      button.addEventListener('click', function () { ask(button.getAttribute('data-help-example')); });
+    });
+
+    function enable(data) {
+      person = data.person || null;
+      showPerson();
+      var saved = read(LOG_KEY);
+      if (Array.isArray(saved)) messages = saved.filter(function (m) { return m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string'; });
+      root.hidden = false;
+    }
+
+    // Ask the server once per browser tab whether the help desk is on, then remember for ten minutes.
+    var known = read(STATE_KEY);
+    if (known && Date.now() - known.at < 600000) {
+      if (known.enabled) enable(known);
+      return;
+    }
+    fetch(API, { credentials: 'same-origin' })
+      .then(function (res) { return res.ok ? res.json() : { enabled: false }; })
+      .then(function (data) {
+        write(STATE_KEY, { at: Date.now(), enabled: !!data.enabled, person: data.person || null });
+        if (data.enabled) enable(data);
+      })
+      .catch(function () {});
+  })();
+</script>
