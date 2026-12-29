@@ -31,6 +31,7 @@ writeFileSync(
      return {
        async get(key) { return data.has(key) ? JSON.parse(data.get(key)) : null; },
        async setJSON(key, value) { data.set(key, JSON.stringify(value)); },
+       async list({ prefix = '' } = {}) { return { blobs: [...data.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }; },
      };
    }`
 );
@@ -228,6 +229,29 @@ await check('a model outage is reported plainly and does not create tickets by i
   assert.equal(seen.hubspot.length, 0);
   const pressed = await call('POST', { cookie: omar, body: { action: 'handoff', id: r.data.id } });
   assert.deepEqual(pressed.data.handoff, { sent: true }, 'the designer can still send it on');
+});
+
+await check('a loaded spec book is searched, sent to the model and cited with its page', async () => {
+  setEnv(ON);
+  // Load a private pack the way scripts/dealer-hub-help-kb.mjs does, then let the ten-minute memory lapse.
+  globalThis.__blobs.get('dealer-hub-help').set('kb/spec-eclipse.json', JSON.stringify({ pack: 'spec-eclipse', entries: [
+    { id: 'spec-eclipse-e3', k: 'Spec book', t: 'Eclipse spec book 8.8.0, page E3: Aventos Top Hinge HL Lift Up System', u: 'https://my.wwinc.com/', l: ['eclipse'], x: 'Aventos HL lift up system with soft close for wall cabinets. ZEBRAWOODTEST marker.' },
+    { id: 'team-held', k: 'Team answer', t: 'Held', u: '/dealer-hub/support/', x: 'HELDMARKER not yet confirmed', hold: true },
+  ] }));
+  const realNow = Date.now;
+  Date.now = () => realNow() + 11 * 60 * 1000;
+  try {
+    modelReply = { answer: 'Yes. The Aventos HL lift up system is in the Eclipse spec book, page E3.', source_ids: ['spec-eclipse-e3'], handoff: false, handoff_reason: 'none', topic: 'product' };
+    const r = await call('POST', { cookie: omar, body: { question: 'Can I get an Aventos lift up door on an Eclipse wall cabinet?' } });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.data.sources, [{ id: 'spec-eclipse-e3', k: 'Spec book', t: 'Eclipse spec book 8.8.0, page E3: Aventos Top Hinge HL Lift Up System', u: 'https://my.wwinc.com/' }]);
+    const sent = seen.model.at(-1).system[1].text;
+    assert.ok(sent.includes('ZEBRAWOODTEST'), 'the spec page reached the model');
+    assert.ok(!sent.includes('HELDMARKER'), 'an answer waiting for review never reaches the model');
+    assert.ok(sent.length < 120_000, 'only the relevant part of the reading list is sent');
+  } finally {
+    Date.now = realNow;
+  }
 });
 
 await check('bad input is refused before anything is spent', async () => {

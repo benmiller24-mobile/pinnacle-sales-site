@@ -51,6 +51,14 @@ A signed-in designer can ask a question in the "Ask a question" panel. It is an 
 **It is off.** It runs only when both `DEALER_HUB_HELP_ENABLED=1` and `ANTHROPIC_API_KEY` are set in Netlify. Until then nothing shows in the hub.
 
 - **What it reads:** `src/pages/dealer-hub/help-kb.json.ts` builds its reading list from the same data as the pages: steps, videos (rules, chapters, transcripts), the two checklists, FAQs, forms and the reference pages. Add a video or a rule and it knows it at the next build. Rep-only fields are never included.
+- **Spec books and team answers (private packs):** the factory spec books and the answers a person on the team has confirmed are not in this repository, because the spec books are dealer-only and the repository is public. They are built into `help-kb-private/` (ignored by git) and loaded into Netlify:
+  - `python3 scripts/help-kb/build_spec_pack.py --line eclipse --version 8.8.1 --pdf <catalog.pdf> --out help-kb-private/spec-eclipse.json` makes one entry per catalog page plus an index of which page each item is on.
+  - `python3 scripts/help-kb/build_sku_pack.py …` lists which catalog codes exist and their page. No prices: a price is only quoted from a spec book page.
+  - `help-kb-private/team-answers.json` holds answers taken from the team's replies to dealers. An entry marked `"hold": true` is waiting for a person to confirm it and is never used.
+  - `node scripts/dealer-hub-help-kb.mjs check|put|list|remove` validates and uploads. The help desk picks up a change within ten minutes.
+  - `node scripts/help-kb/eval_retrieval.mjs <questions.json>` shows what the help desk would be given to read for a list of questions, without calling the model.
+  - When a new spec book is issued, rebuild and `put` that pack. Until the whole book is loaded, the help desk says which page an item is on and hands the question to a person.
+- **Which source wins:** the spec book. Where a hub page disagrees with it, the help desk goes with the spec book and hands off so the page gets corrected.
 - **What it covers:** ordering and confirmations, how custom quotes and charges work, 2020, product and specs.
 - **What it hands to a person:** pricing for a dealership, anything about one particular order, dates for a real job, warranty and credit decisions, anything the hub does not cover. The rules are the `RULES` text in `netlify/lib/dealer-hub-help.mjs`.
 - **Where a handed-off question goes:** a HubSpot ticket on the designer's contact and company (`DEALER_HUB_HELP_TICKET_PIPELINE`, `_STAGE`, `_OWNER_ID`). If the HubSpot token cannot write tickets, a note goes on the contact instead. Set `DEALER_HUB_HELP_ALERT_TO` to also send an email. The designer is told who has the question and is never given a reply time.

@@ -15,7 +15,11 @@ export const MAX_HISTORY_TURNS = 3; // earlier question-and-answer pairs sent fo
 export const MAX_HISTORY_CHARS = 900; // per message
 export const DEFAULT_DAILY_PER_ACCOUNT = 30;
 export const DEFAULT_DAILY_TOTAL = 400;
-export const DEFAULT_SOURCE_BUDGET = 150_000; // characters of reading list sent with one question
+export const DEFAULT_SOURCE_BUDGET = 90_000; // characters of reading list sent with one question
+/** Where dealers open the interactive spec books. The only address outside the hub a source may link to. */
+export const SPEC_PORTAL = 'https://my.wwinc.com/';
+/** Private packs (spec books, reviewed team answers) live in the help store under this prefix. */
+export const PACK_PREFIX = 'kb/';
 export const DEFAULT_MODEL = 'claude-haiku-5-5';
 export const DEFAULT_TIMEOUT_MS = 8500; // stays inside a 10-second function limit
 export const MAX_SOURCES_CITED = 3;
@@ -130,17 +134,111 @@ export function cleanEntries(value) {
   for (const e of value) {
     if (!e || typeof e.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,80}$/.test(e.id) || seen.has(e.id)) continue;
     if (typeof e.t !== 'string' || typeof e.x !== 'string' || typeof e.u !== 'string') continue;
-    if (!e.u.startsWith('/dealer-hub/') || e.u.startsWith('/dealer-hub/rep/')) continue;
+    if (e.u !== SPEC_PORTAL && (!e.u.startsWith('/dealer-hub/') || e.u.startsWith('/dealer-hub/rep/'))) continue;
+    // An entry marked `hold` is waiting for a person to confirm it. It is never used.
+    if (e.hold) continue;
     seen.add(e.id);
     out.push({ id: e.id, k: typeof e.k === 'string' ? e.k : 'Page', t: e.t, u: e.u, l: Array.isArray(e.l) ? e.l.filter((x) => typeof x === 'string') : undefined, x: e.x });
   }
   return out;
 }
 
-const STOP = new Set('a an and are as at be but by can do does for from how i if in into is it its me my of on or our so than that the their them then there these this to was we what when where which who why will with you your about have has had not no yes should would could need want get got just also any all'.split(' '));
+const STOP = new Set('a an and are as at be but by can do does for from how i if in into is it its me my of on or our so than that the their them then there these this to was we what when where which who why will with you your about have has had not no yes should would could need want get got just also any all please thanks thank hi hello know tell'.split(' '));
+
+/** Fold plurals so "glides" finds "glide" and "corbels" finds "corbel". Deliberately crude. */
+function stem(word) {
+  if (/\d/.test(word) || word.length < 4) return word;
+  if (word.endsWith('ies') && word.length > 4) return `${word.slice(0, -3)}y`;
+  if (word.endsWith('sses')) return word.slice(0, -2);
+  if (word.endsWith('s') && !word.endsWith('ss') && !word.endsWith('us')) return word.slice(0, -1);
+  return word;
+}
 
 export function wordsOf(text) {
-  return String(text).toLowerCase().replace(/[^a-z0-9/'".-]+/g, ' ').split(' ').map((w) => w.replace(/^[.'"-]+|[.'"-]+$/g, '')).filter((w) => w.length > 1 && !STOP.has(w));
+  return String(text).toLowerCase().replace(/[^a-z0-9/'".-]+/g, ' ').split(' ').map((w) => w.replace(/^[.'"-]+|[.'"-]+$/g, '')).filter((w) => w.length > 1 && !STOP.has(w)).map(stem);
+}
+
+/** Catalog codes such as FLVSB3D3024, PAD8 or W3030: letters and digits together. They are matched exactly. */
+const CODE = /^(?=[a-z0-9./-]*[a-z])(?=[a-z0-9./-]*\d)[a-z0-9./-]{3,}$/;
+
+const LINE_WORDS = { shiloh: 'shiloh', eclipse: 'eclipse', aspect: 'aspect' };
+
+/** Cabinet lines the question is about: named in it, or the line the hub is filtered to. */
+export function linesAsked(question, line = '') {
+  const text = String(question).toLowerCase();
+  const named = Object.keys(LINE_WORDS).filter((l) => text.includes(LINE_WORDS[l]));
+  if (named.length) return named;
+  return LINE_WORDS[line] ? [line] : [];
+}
+
+// Words designers use that the catalogs spell another way.
+const SAME_AS = { glide: ['guide'], slide: ['guide'], runner: ['guide'], bifold: ['bi-fold'], pullout: ['pull-out'], rollout: ['roll', 'tray'], upper: ['wall'], mw: ['microwave'], fridge: ['refrigerator'], ack: ['acknowledgment', 'confirmation'], acknowledgment: ['confirmation'], acknowledgement: ['confirmation', 'acknowledgment'], ply: ['plywood'], liftup: ['lift'], toekick: ['toe', 'kick'] };
+
+/**
+ * The words to search for: the question's own, the catalog's spelling of them, and for a
+ * catalog code the shorter codes it is built from. A designer writes FLVSB3D3024 (30 wide,
+ * 24 high); the catalog lists FLVSB3D30. Both are looked for.
+ */
+export function queryWords(question) {
+  const out = new Set();
+  for (const w of wordsOf(question)) {
+    out.add(w);
+    for (const other of SAME_AS[w] ?? []) out.add(other);
+    if (CODE.test(w)) {
+      const m = /^(.*?[a-z])(\d{4,6})$/.exec(w);
+      if (m) for (let cut = 2; cut < m[2].length; cut += 2) out.add(m[1] + m[2].slice(0, m[2].length - cut));
+    }
+  }
+  return [...out];
+}
+
+const indexCache = new WeakMap();
+
+/** Word counts for every entry, built once per reading list and reused for each question. */
+function indexOf(entries) {
+  let index = indexCache.get(entries);
+  if (index) return index;
+  const docs = entries.map((e) => {
+    const title = new Map();
+    const body = new Map();
+    for (const w of wordsOf(e.t)) title.set(w, (title.get(w) || 0) + 1);
+    const words = wordsOf(e.x);
+    for (const w of words) body.set(w, (body.get(w) || 0) + 1);
+    return { title, body, length: words.length + 1 };
+  });
+  const df = new Map();
+  for (const d of docs) for (const w of new Set([...d.title.keys(), ...d.body.keys()])) df.set(w, (df.get(w) || 0) + 1);
+  const average = docs.reduce((n, d) => n + d.length, 0) / Math.max(1, docs.length);
+  index = { docs, df, average };
+  indexCache.set(entries, index);
+  return index;
+}
+
+/**
+ * Score every entry against the question (BM25, with the title counting three times).
+ * Catalog codes and rare words count most; words found in nearly every entry count for
+ * little. An entry written for a different cabinet line than the one asked about is
+ * marked down hard, so an Eclipse question is not answered from the Aspect book.
+ */
+export function rankEntries(entries, question, { page = '', line = '' } = {}) {
+  const { docs, df, average } = indexOf(entries);
+  const words = queryWords(question);
+  const wanted = linesAsked(question, line);
+  const N = entries.length;
+  return entries.map((e, i) => {
+    const d = docs[i];
+    let score = 0;
+    for (const w of words) {
+      const tf = (d.body.get(w) || 0) + 3 * (d.title.get(w) || 0);
+      if (!tf) continue;
+      const idf = Math.log(1 + (N - (df.get(w) || 0) + 0.5) / ((df.get(w) || 0) + 0.5));
+      const weight = CODE.test(w) ? 2.5 : 1;
+      score += weight * idf * ((tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * (d.length / average))));
+    }
+    if (score > 0 && wanted.length && e.l?.length && !e.l.some((l) => wanted.includes(l))) score *= 0.2;
+    if (page && e.u.split('#')[0] === page) score += 2;
+    return { e, index: i, score };
+  });
 }
 
 /**
@@ -148,40 +246,46 @@ export function wordsOf(text) {
  *
  * While the whole list fits the budget it is sent whole and in its own order, which gives
  * the best answers and lets the model provider reuse (cache) the list between questions.
- * Once the list outgrows the budget, the entries that share the most words with the
- * question are sent instead, titles counting most, in their original order.
+ * Once the list outgrows the budget (it does as soon as a spec book is loaded), the
+ * best-scoring entries are sent instead, in their original order.
  */
-export function selectEntries(entries, question, { budget = DEFAULT_SOURCE_BUDGET, page = '' } = {}) {
+export function selectEntries(entries, question, { budget = DEFAULT_SOURCE_BUDGET, page = '', line = '' } = {}) {
   const size = (e) => e.x.length + e.t.length + 60;
   const total = entries.reduce((n, e) => n + size(e), 0);
   if (total <= budget) return { entries, whole: true };
 
-  const words = [...new Set(wordsOf(question))];
-  const scored = entries.map((e, index) => {
-    const title = e.t.toLowerCase();
-    const body = e.x.toLowerCase();
-    let score = 0;
-    for (const w of words) {
-      if (title.includes(w)) score += 6;
-      const first = body.indexOf(w);
-      if (first !== -1) score += 2 + (body.indexOf(w, first + w.length) !== -1 ? 1 : 0);
-    }
-    if (page && e.u.split('#')[0] === page) score += 8;
-    // Rules written for designers beat long reference pages when scores tie.
-    if (e.k === 'Checklist' || e.k === 'Step') score += 1;
-    return { e, index, score };
-  });
-  scored.sort((a, b) => b.score - a.score || a.index - b.index);
-
+  const scored = rankEntries(entries, question, { page, line }).sort((a, b) => b.score - a.score || a.index - b.index);
   const chosen = [];
   let used = 0;
   for (const s of scored) {
+    // Nothing in common with the question: leave the room for entries that have.
+    if (s.score <= 0 && chosen.length >= 4) break;
     if (used + size(s.e) > budget) continue;
     chosen.push(s);
     used += size(s.e);
   }
   chosen.sort((a, b) => a.index - b.index);
   return { entries: chosen.map((s) => s.e), whole: false };
+}
+
+/**
+ * Turn the private packs kept in the help store into reading-list entries.
+ * `packs` is what the store returned: [{ pack, kind, title, entries: [...] }].
+ * A malformed pack is skipped whole rather than half-used.
+ */
+export function entriesFromPacks(packs) {
+  const out = [];
+  for (const pack of Array.isArray(packs) ? packs : []) {
+    if (!pack || typeof pack.pack !== 'string' || !Array.isArray(pack.entries)) continue;
+    out.push(...cleanEntries(pack.entries));
+  }
+  return out;
+}
+
+/** The hub's own entries first, then the private packs. An id already used by the hub wins. */
+export function mergeEntries(hub, extra) {
+  const seen = new Set(hub.map((e) => e.id));
+  return [...hub, ...extra.filter((e) => !seen.has(e.id) && seen.add(e.id))];
 }
 
 const LINE_NAMES = { shiloh: 'Shiloh', eclipse: 'Eclipse', aspect: 'Aspect' };
@@ -207,14 +311,18 @@ WHAT YOU ANSWER
 Four subjects only: (1) ordering and order confirmations (acknowledgments), (2) how custom quotes and charges work, (3) 2020 design software as used for these lines, (4) product and specs for the lines in the sources.
 
 HOW YOU ANSWER
-- Answer only from the <sources> below. They are the hub's own videos, checklists, FAQs and reference pages. If the sources do not contain the answer, say the hub does not cover it and hand off. Never fill a gap from general knowledge, and never guess a size, a charge, a part number, a rule or a date.
+- Answer only from the <sources> below. They are the hub's own videos, checklists, FAQs and reference pages, pages of the factory spec books (kind "Spec book"), and answers the Pinnacle team has confirmed (kind "Team answer"). If the sources do not contain the answer, say so and hand off. Never fill a gap from general knowledge, and never guess a size, a charge, a part number, a rule or a date.
+- The spec book is the authority on product, sizes, modifications and availability. Where a hub page and a spec book page disagree, go with the spec book, say that the two differ, and hand off so the hub page gets corrected.
+- When you answer from a spec book page, name the book and the page ("Eclipse spec book, page E3") so the designer can open it. Use only a spec book for the cabinet line asked about: never answer a Shiloh or Eclipse question from the Aspect book, or the other way round. If the question does not name a line and the answer differs by line, give each line you have a source for and say which lines you have none for.
+- A spec book index entry tells you an item exists and which page it is on. If you have the index line but not the page itself, say the item is in the spec book on that page, say you cannot quote the details, and hand off. Reason: not_in_sources.
+- A catalog code (for example FLVSB3D3024) must match a source exactly before you say anything about it. If it does not, say you cannot find that code and hand off.
 - If the sources disagree with each other, say so, quote both, and hand off.
 - When a rule differs by cabinet line, name the line. If the question does not say which line and the answer depends on it, give the answer for each line the sources cover.
 - Put the answer first. Then the steps or the reason, in plain words. Stay under 120 words. Use short numbered steps for a procedure. No greeting, no sign-off, no headings, no markdown symbols other than numbered or dashed lists.
 - Cite the one to three sources you relied on by id. Cite nothing you did not use.
 
 WHAT YOU NEVER DO (hand off instead)
-- Pricing for a dealership: multipliers, discounts, net cost, a price for a job. You may explain how list charges are applied when the sources explain it. Reason: pricing.
+- Pricing for a dealership: multipliers, discounts, net cost, a price for a job. You may explain how list charges are applied when the sources explain it, and you may repeat one list price or percentage exactly as a spec book page prints it, called "list price" with the book it came from, adding that list prices change when a new book is issued. Never add prices together, never work out a total, never apply a multiplier. Reason: pricing.
 - Anything about one particular order: its status, its ship date, changing it, whether a change made the cutoff. You cannot see orders. You may explain the general rule from the sources, then hand off. Reason: order_specific.
 - A promise or estimate of a date for a real job. You may repeat a standard lead time exactly as a source states it, said as "the hub lists", never as a commitment. Reason: schedule.
 - Warranty decisions, replacements, credits, damage claims, exceptions to a factory rule. You may say which form or page the sources point to. Reason: warranty_or_credit.

@@ -189,8 +189,10 @@ const examples = [
             var li = el('li');
             li.appendChild(document.createTextNode(s.k + ': '));
             var a = el('a', '', s.t);
-            // Only hub pages are ever linked, whatever the server sent.
-            a.href = typeof s.u === 'string' && s.u.indexOf('/dealer-hub/') === 0 ? s.u : '/dealer-hub/dashboard/';
+            // Only hub pages are ever linked, whatever the server sent. The one exception is the
+            // factory's dealer portal, where the spec books are: it opens in a new tab.
+            if (s.u === 'https://my.wwinc.com/') { a.href = s.u; a.target = '_blank'; a.rel = 'noopener'; }
+            else a.href = typeof s.u === 'string' && s.u.indexOf('/dealer-hub/') === 0 ? s.u : '/dealer-hub/dashboard/';
             li.appendChild(a);
             list.appendChild(li);
           });

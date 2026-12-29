@@ -3,7 +3,10 @@ import { getStore } from '@netlify/blobs';
 import { sessionFromRequest } from '../lib/dealer-hub-auth.mjs';
 import {
   HELP_STORE,
+  PACK_PREFIX,
   HANDOFF_LINES,
+  entriesFromPacks,
+  mergeEntries,
   helpConfig,
   cleanQuestion,
   cleanHistory,
@@ -55,22 +58,44 @@ function person() {
     : { name: generalSupport.label, role: '', phone: generalSupport.phone, phoneDisplay: generalSupport.phoneDisplay, email: generalSupport.email };
 }
 
-// The reading list is a page of the hub, fetched with the designer's own session cookie so
-// the hub's gate stays the only place that decides who may read it. Kept for ten minutes.
+// The reading list has two parts, both kept in memory for ten minutes.
+//
+// 1. The hub's own pages: /dealer-hub/help-kb.json, fetched with the designer's own session
+//    cookie so the hub's gate stays the only place that decides who may read it.
+// 2. Private packs: the factory spec books and the team answers a person has confirmed.
+//    Spec books are dealer-only and this repository is public, so they are never in the
+//    repo or the build. They sit in the help store under kb/ and are loaded with
+//    scripts/dealer-hub-help-kb.mjs. If a pack cannot be read the help desk still works
+//    from the hub's pages, and the failure is logged.
 let cached: { at: number; origin: string; entries: ReturnType<typeof cleanEntries> } | null = null;
 const KB_TTL_MS = 10 * 60 * 1000;
 
-async function readingList(req: Request) {
+async function privatePacks(store: ReturnType<typeof getStore>) {
+  try {
+    const { blobs } = await store.list({ prefix: PACK_PREFIX });
+    const packs = await Promise.all(blobs.filter((b) => b.key.endsWith('.json')).map((b) => store.get(b.key, { type: 'json' })));
+    return entriesFromPacks(packs);
+  } catch (error) {
+    console.error('dealer-hub-help: private packs not loaded:', (error as Error).message);
+    return [];
+  }
+}
+
+async function readingList(req: Request, store: ReturnType<typeof getStore>) {
   const origin = new URL(req.url).origin;
   if (cached && cached.origin === origin && Date.now() - cached.at < KB_TTL_MS) return cached.entries;
-  const res = await fetch(new URL('/dealer-hub/help-kb.json', origin), {
-    headers: { cookie: req.headers.get('cookie') || '' },
-    redirect: 'manual',
-    signal: AbortSignal.timeout(4000),
-  });
+  const [res, extra] = await Promise.all([
+    fetch(new URL('/dealer-hub/help-kb.json', origin), {
+      headers: { cookie: req.headers.get('cookie') || '' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(4000),
+    }),
+    privatePacks(store),
+  ]);
   if (res.status !== 200) throw new Error(`reading list returned ${res.status}`);
-  const entries = cleanEntries(await res.json());
-  if (!entries.length) throw new Error('reading list is empty');
+  const hub = cleanEntries(await res.json());
+  if (!hub.length) throw new Error('reading list is empty');
+  const entries = mergeEntries(hub, extra);
   cached = { at: Date.now(), origin, entries };
   return entries;
 }
@@ -177,12 +202,13 @@ export default async (req: Request) => {
   };
 
   try {
-    const entries = await readingList(req);
-    const chosen = selectEntries(entries, question, { budget: config.sourceBudget, page });
+    const line = typeof body.line === 'string' ? body.line : '';
+    const entries = await readingList(req, store);
+    const chosen = selectEntries(entries, question, { budget: config.sourceBudget, page, line });
     const response = await askModel({
       key: process.env.ANTHROPIC_API_KEY!.trim(),
       timeoutMs: config.timeoutMs,
-      body: buildRequest({ model: config.model, entries: chosen.entries, question, history: cleanHistory(body.history), page, line: typeof body.line === 'string' ? body.line : '' }),
+      body: buildRequest({ model: config.model, entries: chosen.entries, question, history: cleanHistory(body.history), page, line }),
     });
     const reply = readReply(response, chosen.entries);
     Object.assign(entry, { answer: reply.answer, sources: reply.sources, handoff: reply.handoff, reason: reply.reason, topic: reply.topic });

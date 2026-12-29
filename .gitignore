@@ -16,3 +16,8 @@ Icon?
 # Remove these two lines if the repository is made private.
 public/dealer-hub/media/*
 !public/dealer-hub/media/README.md
+
+# Help desk private packs: factory spec books and team answers. Dealer-only material in a
+# public repository, so they are loaded into Netlify with scripts/dealer-hub-help-kb.mjs
+# and never committed.
+help-kb-private/
