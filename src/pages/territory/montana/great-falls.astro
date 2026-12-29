@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import DealerCTA from '../../../components/DealerCTA.astro';
+const breadcrumbs = [{name:'Home',href:'/'},{name:"Montana",href:'/territory/montana/'},{name:"Great Falls"}];
+const schema = {"@context":"https://schema.org","@type":"Service","serviceType":"Kitchen cabinetry dealer program and manufacturer representation","provider":{"@type":"Organization","name":"Pinnacle Sales","telephone":"+1-480-993-9224","url":"https://pinnaclesales.biz"},"areaServed":{"@type":"City","name":"Great Falls","containedInPlace":{"@type":"State","name":"Montana"}},"brand":["Shiloh Cabinetry","Eclipse Cabinetry","Aspect Cabinetry","Pronorm German Kitchens","Vistora Closets"],"url":"https://pinnaclesales.biz/territory/montana/great-falls"};
+---
+<BaseLayout title="Become a Cabinet Dealer in Great Falls, MT | Pinnacle Sales" description="Carry Shiloh, Eclipse, Aspect and Vistora on one account in Great Falls, MT. Protected territory, design support and training from Pinnacle Sales." schema={schema}>
+<div class="page-header"><h1>Become a Kitchen Cabinet Dealer in Great Falls, MT</h1><p>Pinnacle Sales is the manufacturer's representative for five premium cabinetry brands — Shiloh, Eclipse, Aspect, Pronorm German Kitchens, and Vistora Closets — recruiting and supporting kitchen & bath dealers across Great Falls and north-central Montana.</p></div>
+<div class="content-narrow section">
+<Breadcrumbs items={breadcrumbs} />
+
+<h2 id="why-partner-with-pinnacle">Why Partner With Pinnacle Sales in Great Falls</h2>
+<p>If you run a kitchen & bath showroom, design studio or design-build firm in Great Falls, Pinnacle Sales gives you American-made cabinetry for every budget on one account, backed by hands-on dealer support since 2001. You get protected territory, line training, and the design and quoting help your team needs to win remodels and new homes across Cascade County.</p>
+
+<h2 id="lines-you-can-carry">Premium Lines You Can Carry</h2>
+<p>One W. W. Wood account covers Shiloh, Eclipse, Aspect and Vistora. You do not apply line by line. See <a href="/guides/shiloh-vs-eclipse-vs-aspect/">how the lines compare</a>.</p>
+<ul>
+  <li><strong><a href="/brands/shiloh-cabinetry/">Shiloh Cabinetry</a></strong> — Face-frame and inset with custom paint and warm wood species for Great Falls remodels and custom homes.</li>
+  <li><strong><a href="/brands/eclipse-cabinetry/">Eclipse Cabinetry</a></strong> — Frameless, full-access construction for clean contemporary kitchens.</li>
+  <li><strong><a href="/brands/aspect-cabinetry/">Aspect Cabinetry</a></strong> — Semi-custom value for builder work and tighter remodel budgets.</li>
+  <li><strong><a href="/brands/vistora-closets/">Vistora Closets</a></strong> — Fully assembled closet cabinets, so the closets, pantry and mudroom stay on your order.</li>
+  <li><strong><a href="/brands/pronorm-german-kitchens/">Pronorm German Kitchens</a></strong> — Handleless German fitted kitchens for high-end homes, with protected dealer territory.</li>
+</ul>
+
+<h2 id="great-falls-market-opportunity">The Great Falls Market Opportunity</h2>
+<p>Great Falls sits on the Missouri River and serves as the trade center for north-central Montana, drawing kitchen projects from Cascade County, Malmstrom Air Force Base families and the farm and ranch communities of the Golden Triangle. A dealer with a full line-up keeps the whole project local. <a href="/brands/shiloh-cabinetry/">Shiloh</a> covers stained and painted remodels, <a href="/brands/aspect-cabinetry/">Aspect</a> keeps builder and budget work in the showroom, and <a href="/brands/eclipse-cabinetry/">frameless Eclipse</a> answers the contemporary request, all from one factory with delivery in about 6 weeks.</p>
+
+<h2 id="dealer-support">Dealer Support That Drives Sales</h2>
+<p>Pinnacle Sales backs Great Falls dealers with hands-on sales training, 2020/Winner design and quoting support, showroom display programs, and ongoing business development. We work alongside your team to move projects from concept to order.</p>
+
+<DealerCTA heading="Open a Line in Great Falls" text="Apply to carry Pinnacle Sales brands in Great Falls. We provide protected territory, sales training, 2020/Winner design support, and showroom merchandising." />
+
+<p class="homeowner-note">Great Falls homeowner or designer looking to buy these brands? <a href="/contact/">Contact us</a> and we'll connect you with an authorized local dealer.</p>
+</div>
+</BaseLayout>
+<style>
+.homeowner-note{margin-top:2rem;padding-top:1rem;border-top:1px solid #e5e7eb;font-size:.95rem;color:#555}
+</style>

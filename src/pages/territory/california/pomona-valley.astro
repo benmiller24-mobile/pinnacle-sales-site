@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import DealerCTA from '../../../components/DealerCTA.astro';
+const breadcrumbs = [{name:'Home',href:'/'},{name:"California",href:'/territory/california/'},{name:"Pomona Valley"}];
+const schema = {"@context":"https://schema.org","@type":"Service","serviceType":"Kitchen cabinetry dealer program and manufacturer representation","provider":{"@type":"Organization","name":"Pinnacle Sales","telephone":"+1-480-993-9224","url":"https://pinnaclesales.biz"},"areaServed":{"@type":"AdministrativeArea","name":"Pomona Valley","containedInPlace":{"@type":"State","name":"California"}},"brand":["Shiloh Cabinetry","Eclipse Cabinetry","Aspect Cabinetry","Pronorm German Kitchens","Vistora Closets"],"url":"https://pinnaclesales.biz/territory/california/pomona-valley"};
+---
+<BaseLayout title="Become a Cabinet Dealer in Pomona Valley | Pinnacle Sales" description="Carry Shiloh, Eclipse, Aspect and Vistora on one account in Claremont, Pomona, La Verne and Upland. Protected territory from Pinnacle Sales." schema={schema}>
+<div class="page-header"><h1>Become a Kitchen Cabinet Dealer in the Pomona Valley</h1><p>Pinnacle Sales is the manufacturer's representative for five premium cabinetry brands — Shiloh, Eclipse, Aspect, Pronorm German Kitchens, and Vistora Closets — recruiting and supporting kitchen & bath dealers across Claremont, Pomona, La Verne, San Dimas and Upland.</p></div>
+<div class="content-narrow section">
+<Breadcrumbs items={breadcrumbs} />
+
+<h2 id="why-partner-with-pinnacle">Why Partner With Pinnacle Sales in the Pomona Valley</h2>
+<p>If you run a kitchen & bath showroom, design studio or design-build firm in the Pomona Valley, Pinnacle Sales gives you a portfolio that runs from semi-custom value to handleless German luxury, backed by hands-on dealer support since 2001. You get protected territory, line training, and the design and quoting help your team needs to win projects from Claremont to the foothill communities.</p>
+
+<h2 id="lines-you-can-carry">Premium Lines You Can Carry</h2>
+<p>One W. W. Wood account covers Shiloh, Eclipse, Aspect and Vistora. You do not apply line by line. See <a href="/guides/shiloh-vs-eclipse-vs-aspect/">how the lines compare</a>.</p>
+<ul>
+  <li><strong><a href="/brands/shiloh-cabinetry/">Shiloh Cabinetry</a></strong> — Face-frame and inset with custom paint for Claremont's Craftsman and traditional homes.</li>
+  <li><strong><a href="/brands/eclipse-cabinetry/">Eclipse Cabinetry</a></strong> — Frameless, full-access construction for mid-century and contemporary remodels.</li>
+  <li><strong><a href="/brands/aspect-cabinetry/">Aspect Cabinetry</a></strong> — Semi-custom value for builder work, ADUs and tighter remodel budgets.</li>
+  <li><strong><a href="/brands/vistora-closets/">Vistora Closets</a></strong> — Fully assembled closet cabinets, so the closets and pantry stay on your order.</li>
+  <li><strong><a href="/brands/pronorm-german-kitchens/">Pronorm German Kitchens</a></strong> — Handleless German fitted kitchens for high-end foothill homes, with protected dealer territory.</li>
+</ul>
+
+<h2 id="pomona-valley-market-opportunity">The Pomona Valley Market Opportunity</h2>
+<p>The Pomona Valley sits where Los Angeles County meets the Inland Empire, taking in Claremont, Pomona, La Verne, San Dimas, Montclair and Upland. Claremont's Craftsman and mid-century neighborhoods and the foothill homes above them produce steady remodel work, while the wider valley adds builder projects and ADUs. A dealer here needs inset for the older homes, frameless for the modern ones and a value line for volume. <a href="/guides/shiloh-inset-cabinetry/">Shiloh inset</a>, <a href="/brands/eclipse-cabinetry/">frameless Eclipse</a> and <a href="/brands/aspect-cabinetry/">Aspect</a> cover all three from one factory, with delivery in about 6 weeks.</p>
+
+<h2 id="dealer-support">Dealer Support That Drives Sales</h2>
+<p>Pinnacle Sales backs Pomona Valley dealers with hands-on sales training, 2020/Winner design and quoting support, showroom display programs, and ongoing business development. We work alongside your team to move projects from concept to order.</p>
+
+<DealerCTA heading="Open a Line in the Pomona Valley" text="Apply to carry Pinnacle Sales brands in the Pomona Valley. We provide protected territory, sales training, 2020/Winner design support, and showroom merchandising." />
+
+<p class="homeowner-note">Pomona Valley homeowner or designer looking to buy these brands? <a href="/contact/">Contact us</a> and we'll connect you with an authorized local dealer.</p>
+</div>
+</BaseLayout>
+<style>
+.homeowner-note{margin-top:2rem;padding-top:1rem;border-top:1px solid #e5e7eb;font-size:.95rem;color:#555}
+</style>
