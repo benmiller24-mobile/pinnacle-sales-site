@@ -49,6 +49,12 @@ export const aeoGuides: AeoGuide[] = [
     description: 'Carry Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone through one rep.',
   },
   {
+    slug: 'shiloh-vs-eclipse-vs-aspect',
+    title: 'Shiloh vs Eclipse vs Aspect: A Dealer\u2019s Comparison',
+    href: '/guides/shiloh-vs-eclipse-vs-aspect/',
+    description: 'Three W. W. Wood lines on one dealer account: construction, finishes, price position and when to quote each.',
+  },
+  {
     slug: 'face-frame-vs-frameless',
     title: 'Face-Frame vs Frameless on a Dealer Floor',
     href: '/guides/face-frame-vs-frameless/',
