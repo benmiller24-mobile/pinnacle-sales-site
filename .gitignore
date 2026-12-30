@@ -21,3 +21,7 @@ public/dealer-hub/media/*
 # public repository, so they are loaded into Netlify with scripts/dealer-hub-help-kb.mjs
 # and never committed.
 help-kb-private/
+
+# Python bytecode
+__pycache__/
+*.pyc
