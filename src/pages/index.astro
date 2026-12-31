@@ -4,6 +4,7 @@ import DealerCTA from '../components/DealerCTA.astro';
 import { blogPosts } from '../data/blogPosts';
 import { projects } from '../data/projects';
 import Testimonials from '../components/Testimonials.astro';
+import { team } from '../data/team';
 
 // Homepage relies on the global Organization schema (emitted site-wide via
 // SEOHead) with areaServed for the 10-state territory. Pinnacle is a
@@ -184,6 +185,29 @@ const heroVideoSchema = {
           <a href="/brands/us-stone-group/" class="brand-link">Learn more &rarr;</a>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-heading">The Reps Who Visit Your Floor</h2>
+    <p class="team-strip-sub">Five people cover 10 Western states. Every dealer has a named rep, a direct email and a phone that gets answered.</p>
+    <ul class="team-strip">
+      {team.map(m => (
+        <li>
+          <a href={`/about/#${m.slug}`} class="team-strip-card">
+            <img src={m.photo} alt={m.name} width="96" height="96" loading="lazy" />
+            <span class="team-strip-name">{m.name}</span>
+            <span class="team-strip-title">{m.title}</span>
+            <span class="team-strip-territory">{m.territory}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div style="text-align:center;margin-top:2rem;">
+      <a href="/about/#team" class="btn btn-outline">Meet the team</a>
     </div>
   </div>
 </section>
@@ -589,4 +613,52 @@ const heroVideoSchema = {
   .hero-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
   .btn-ghost-white { background: transparent; color: #fff; border: 1px solid #fff; }
   .btn-ghost-white:hover { background: #fff; color: var(--color-black); opacity: 1; }
+  /* Team strip */
+  .team-strip-sub {
+    text-align: center;
+    color: var(--color-muted);
+    max-width: 560px;
+    margin: 0 auto 2rem;
+  }
+  .team-strip {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.25rem;
+  }
+  .team-strip-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    padding: 1.25rem 0.75rem;
+    background: white;
+    border: 1px solid var(--color-border, #e5e5e5);
+    border-radius: 8px;
+    height: 100%;
+  }
+  .team-strip-card:hover, .team-strip-card:focus-visible { border-color: #2c2c2c; }
+  .team-strip-card img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center top;
+    margin-bottom: 0.75rem;
+  }
+  .team-strip-name { font-weight: 600; font-size: 1rem; }
+  .team-strip-title { font-size: 0.82rem; color: #666; margin-top: 0.2rem; }
+  .team-strip-territory { font-size: 0.78rem; color: #767676; margin-top: 0.2rem; }
+  @media (max-width: 900px) {
+    .team-strip { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .team-strip { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+    .team-strip-card { padding: 1rem 0.5rem; }
+    .team-strip-card img { width: 72px; height: 72px; }
+  }
 </style>
