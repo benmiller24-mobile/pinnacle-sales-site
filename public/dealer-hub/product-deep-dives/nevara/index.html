@@ -25,6 +25,32 @@
     // interacts, so we don't lose tracking entirely on idle tabs.
     setTimeout(loadGA, 5000);
   })();
+</script>
+<!-- HubSpot tracking code — Pinnacle Sales portal 244107450 (na2 data centre).
+     Shows in HubSpot which known contacts visit which pages and ties visits
+     to email clicks. Deferred exactly like GA4 above (first interaction or
+     5s) so it never blocks first paint. The loader id "hs-script-loader" is
+     required by HubSpot; the guard stops a second copy loading. -->
+<script>
+  (function() {
+    var HS_SRC = 'https://js-na2.hs-scripts.com/244107450.js';
+    var loaded = false;
+    function loadHS() {
+      if (loaded || document.getElementById('hs-script-loader')) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.type = 'text/javascript';
+      s.id = 'hs-script-loader';
+      s.async = true;
+      s.defer = true;
+      s.src = HS_SRC;
+      document.head.appendChild(s);
+    }
+    var EVENTS = ['scroll','mousemove','mousedown','touchstart','keydown'];
+    var opts = { once: true, passive: true };
+    EVENTS.forEach(function(ev) { window.addEventListener(ev, loadHS, opts); });
+    setTimeout(loadHS, 5000);
+  })();
 </script> <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Nevara Cabinets — Product Deep Dive | Pinnacle Sales Dealer Hub</title><meta name="description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><link rel="canonical" href="https://pinnaclesales.biz/dealer-hub/product-deep-dives/nevara/"><!-- Open Graph --><meta property="og:type" content="website"><meta property="og:title" content="Nevara Cabinets — Product Deep Dive | Pinnacle Sales Dealer Hub"><meta property="og:description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><meta property="og:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><meta property="og:url" content="https://pinnaclesales.biz/dealer-hub/product-deep-dives/nevara/"><meta property="og:site_name" content="Pinnacle Sales"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Nevara Cabinets — Product Deep Dive | Pinnacle Sales Dealer Hub"><meta name="twitter:description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><meta name="twitter:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><!-- Favicon --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><!-- Schema.org JSON-LD --><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Pinnacle Sales","url":"https://pinnaclesales.biz","logo":"https://pinnaclesales.biz/images/pinnacle-sales-logo.webp","description":"Premium cabinetry dealer representative serving 10 Western US states. Six brands: Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone.","foundingDate":"2001","areaServed":["Arizona","California","Colorado","Idaho","Montana","Nevada","New Mexico","Oregon","Utah","Washington"],"contactPoint":{"@type":"ContactPoint","telephone":"+1-480-993-9224","contactType":"sales"},"sameAs":["https://www.linkedin.com/company/pinnacle-sales-kbi"]}</script><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Questrial&display=swap" rel="stylesheet"><style>.crumbs{font-size:.85rem;margin-bottom:1rem}.crumbs a{color:var(--color-muted);text-decoration:none}.crumbs a:hover{color:var(--color-dark)}.dive-header{margin:.5rem 0 1.5rem}.dive-badge{display:inline-block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--color-muted);border:1px solid var(--color-border);padding:.2rem .65rem;border-radius:3px;margin-bottom:.9rem}.dive-tagline{color:var(--color-muted);font-size:1.05rem;max-width:70ch;margin-top:-.35rem}.toc{background:var(--color-bg-alt);border-radius:6px;padding:1rem 1.25rem;margin:0 0 2.5rem}.toc strong{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--color-muted);margin-bottom:.4rem}.toc ol{margin:0;padding-left:1.25rem;columns:2;column-gap:2rem}.toc li{margin:.2rem 0}.toc a{color:var(--color-dark)}@media(max-width:640px){.toc ol{columns:1}}section{margin:2.5rem 0;scroll-margin-top:5rem}.anatomy-wrap{overflow-x:auto;margin:1rem 0 1.5rem}.anatomy{width:100%;border-collapse:collapse;font-size:.92rem}.anatomy th,.anatomy td{text-align:left;padding:.7rem .9rem;border-bottom:1px solid var(--color-border);vertical-align:top}.anatomy tbody th{font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-muted);width:12rem}.finish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin:1.25rem 0}.finish-card{border:1px solid var(--color-border);border-radius:8px;padding:1.1rem 1.25rem;background:#fff}.finish-card h3{margin-top:0;font-size:1.05rem}.finish-card p{font-size:.92rem;margin:0 0 .6rem}.finish-card .small{font-size:.82rem;color:var(--color-muted);margin:0}@media(max-width:900px){.finish-grid{grid-template-columns:1fr}}.door-samples{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin:1.5rem 0 2rem}.door-samples figure{margin:0;border:1px solid var(--color-border);border-radius:8px;overflow:hidden;background:#fff}.door-samples img{width:100%;display:block;aspect-ratio:1 / 1;object-fit:cover;background:var(--color-bg-alt)}.door-samples figcaption{padding:.85rem 1.1rem;font-size:.88rem;color:var(--color-body);line-height:1.5}@media(max-width:640px){.door-samples{grid-template-columns:1fr}}.rule-card{border:1px solid var(--color-border);border-radius:8px;padding:1.25rem 1.5rem;background:#fff;margin:1rem 0}.rule-card ul{margin:.4rem 0 1.25rem 1.25rem}.rule-card ul:last-child{margin-bottom:0}.resources{margin:1rem 0 1.5rem}.resources li{margin-bottom:.45rem}.next-cta{background:var(--color-bg-alt);border-radius:8px;padding:1.25rem 1.5rem;margin-top:1rem}.next-cta ol{margin:0 0 0 1.25rem}.next-cta li{margin-bottom:.5rem}
 </style>
 <link rel="stylesheet" href="/_astro/become-a-shiloh-dealer.CvkeHkU2.css">

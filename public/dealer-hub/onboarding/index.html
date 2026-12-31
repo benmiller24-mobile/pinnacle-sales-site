@@ -25,6 +25,32 @@
     // interacts, so we don't lose tracking entirely on idle tabs.
     setTimeout(loadGA, 5000);
   })();
+</script>
+<!-- HubSpot tracking code — Pinnacle Sales portal 244107450 (na2 data centre).
+     Shows in HubSpot which known contacts visit which pages and ties visits
+     to email clicks. Deferred exactly like GA4 above (first interaction or
+     5s) so it never blocks first paint. The loader id "hs-script-loader" is
+     required by HubSpot; the guard stops a second copy loading. -->
+<script>
+  (function() {
+    var HS_SRC = 'https://js-na2.hs-scripts.com/244107450.js';
+    var loaded = false;
+    function loadHS() {
+      if (loaded || document.getElementById('hs-script-loader')) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.type = 'text/javascript';
+      s.id = 'hs-script-loader';
+      s.async = true;
+      s.defer = true;
+      s.src = HS_SRC;
+      document.head.appendChild(s);
+    }
+    var EVENTS = ['scroll','mousemove','mousedown','touchstart','keydown'];
+    var opts = { once: true, passive: true };
+    EVENTS.forEach(function(ev) { window.addEventListener(ev, loadHS, opts); });
+    setTimeout(loadHS, 5000);
+  })();
 </script> <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dealer Onboarding Checklist | Pinnacle Sales</title><meta name="description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><link rel="canonical" href="https://pinnaclesales.biz/dealer-hub/onboarding/"><!-- Open Graph --><meta property="og:type" content="website"><meta property="og:title" content="Dealer Onboarding Checklist | Pinnacle Sales"><meta property="og:description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><meta property="og:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><meta property="og:url" content="https://pinnaclesales.biz/dealer-hub/onboarding/"><meta property="og:site_name" content="Pinnacle Sales"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dealer Onboarding Checklist | Pinnacle Sales"><meta name="twitter:description" content="Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers."><meta name="twitter:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><!-- Favicon --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><!-- Schema.org JSON-LD --><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Pinnacle Sales","url":"https://pinnaclesales.biz","logo":"https://pinnaclesales.biz/images/pinnacle-sales-logo.webp","description":"Premium cabinetry dealer representative serving 10 Western US states. Six brands: Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone.","foundingDate":"2001","areaServed":["Arizona","California","Colorado","Idaho","Montana","Nevada","New Mexico","Oregon","Utah","Washington"],"contactPoint":{"@type":"ContactPoint","telephone":"+1-480-993-9224","contactType":"sales"},"sameAs":["https://www.linkedin.com/company/pinnacle-sales-kbi"]}</script><meta name="robots" content="noindex, nofollow"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Questrial&display=swap" rel="stylesheet"><style>.hub-policy[data-astro-cid-pilil2sp]{border-left:4px solid #826447;background:#f5f0eb;padding:1.2rem 1.5rem;margin:1.5rem 0}.hub-policy[data-astro-cid-pilil2sp] p[data-astro-cid-pilil2sp]{margin:.6rem 0;font-size:.95rem}
 </style>
 <link rel="stylesheet" href="/_astro/onboarding.JO8G8lPy.css">
