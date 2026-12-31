@@ -1,0 +1,254 @@
+---
+// Price request for an example kitchen. Two Netlify forms, one per audience, so each
+// kind of request is routed on its own:
+//   price-request-homeowner  ->  Ben and Gillian. Gillian passes it to one local dealer,
+//                                and that dealer gives the homeowner the price.
+//   price-request-dealer     ->  Ben only. He decides whether the dealer gets pricing.
+// The routing itself lives in netlify/functions/submission-created (priceRequests.mjs).
+// No price is ever shown on the page.
+export interface Props {
+  /** Unique per page: prefixes the ids so labels stay tied to their fields. */
+  id: string;
+  kitchen: string;
+  /** The cabinet line, when the kitchen is one line. */
+  line?: string;
+  /** Lines the visitor can choose from, when the kitchen can be ordered in more than one. */
+  lineOptions?: string[];
+}
+const { id, kitchen, line, lineOptions } = Astro.props;
+
+const states = [
+  ['AZ', 'Arizona'], ['CA', 'California'], ['CO', 'Colorado'], ['ID', 'Idaho'], ['MT', 'Montana'],
+  ['NV', 'Nevada'], ['NM', 'New Mexico'], ['OR', 'Oregon'], ['UT', 'Utah'], ['WA', 'Washington'],
+];
+---
+<section class="price-request" id={`price-${id}`} data-price-request aria-labelledby={`${id}-price-heading`}>
+  <h2 id={`${id}-price-heading`}>Ask for the price</h2>
+  <p>Tell us who you are so the price comes from the right person.</p>
+
+  <fieldset class="who">
+    <legend>Which describes you?</legend>
+    <div class="who-options">
+      <label class="who-option">
+        <input type="radio" name={`${id}-who`} value="homeowner" />
+        <span><strong>I’m a homeowner</strong><small>Designers and builders without a cabinet showroom, choose this too. A local dealer sends you the price.</small></span>
+      </label>
+      <label class="who-option">
+        <input type="radio" name={`${id}-who`} value="dealer" />
+        <span><strong>I’m a kitchen dealer</strong><small>You sell cabinetry from a showroom. We review your request, then reply about wholesale pricing.</small></span>
+      </label>
+    </div>
+  </fieldset>
+
+  <form name="price-request-homeowner" method="POST" action="/thank-you-price-request/" data-netlify="true" netlify-honeypot="bot-field" class="price-form" data-who="homeowner">
+    <input type="hidden" name="form-name" value="price-request-homeowner" />
+    <input type="hidden" name="subject" value={`Homeowner price request: ${kitchen}`} />
+    <input type="hidden" name="kitchen" value={kitchen} />
+    {line && <input type="hidden" name="cabinet-line" value={line} />}
+    <p class="hidden"><label>Don’t fill this out: <input name="bot-field" /></label></p>
+
+    <h3>Homeowner price request</h3>
+    <p class="form-note">We share what you enter here with one local dealer, and that dealer sends you the price. Your city and ZIP code tell us which dealer is closest.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-h-name`}>Name <span class="req">*</span></label>
+        <input type="text" id={`${id}-h-name`} name="name" autocomplete="name" required />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-h-email`}>Email <span class="req">*</span></label>
+        <input type="email" id={`${id}-h-email`} name="email" autocomplete="email" required />
+      </div>
+    </div>
+
+    <div class="form-row three">
+      <div class="form-group">
+        <label for={`${id}-h-city`}>City <span class="req">*</span></label>
+        <input type="text" id={`${id}-h-city`} name="city" autocomplete="address-level2" required />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-h-state`}>State <span class="req">*</span></label>
+        <select id={`${id}-h-state`} name="state" autocomplete="address-level1" required>
+          <option value="">Select state...</option>
+          {states.map(([code, label]) => <option value={code}>{label}</option>)}
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for={`${id}-h-zip`}>ZIP code <span class="req">*</span></label>
+        <input type="text" id={`${id}-h-zip`} name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}(-[0-9]{4})?" title="Five-digit ZIP code" required />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-h-phone`}>Phone</label>
+        <input type="tel" id={`${id}-h-phone`} name="phone" autocomplete="tel" />
+      </div>
+      {lineOptions && (
+        <div class="form-group">
+          <label for={`${id}-h-line`}>Price it in</label>
+          <select id={`${id}-h-line`} name="cabinet-line">
+            <option value="Not sure yet">Not sure yet</option>
+            {lineOptions.map((o) => <option value={o}>{o}</option>)}
+          </select>
+        </div>
+      )}
+    </div>
+
+    <div class="form-group">
+      <label for={`${id}-h-notes`}>What would you change for your home?</label>
+      <textarea id={`${id}-h-notes`} name="notes" rows="4" placeholder="Room size, finish, timing, or anything else the dealer should know"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Ask a dealer for the price</button>
+  </form>
+
+  <form name="price-request-dealer" method="POST" action="/thank-you-price-request/" data-netlify="true" netlify-honeypot="bot-field" class="price-form" data-who="dealer">
+    <input type="hidden" name="form-name" value="price-request-dealer" />
+    <input type="hidden" name="subject" value={`Dealer price request: ${kitchen}`} />
+    <input type="hidden" name="kitchen" value={kitchen} />
+    {line && <input type="hidden" name="cabinet-line" value={line} />}
+    <p class="hidden"><label>Don’t fill this out: <input name="bot-field" /></label></p>
+
+    <h3>Dealer price request</h3>
+    <p class="form-note">Wholesale pricing is for qualified kitchen and bath dealers. We read each request and reply to you directly.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-d-name`}>Name <span class="req">*</span></label>
+        <input type="text" id={`${id}-d-name`} name="name" autocomplete="name" required />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-d-company`}>Company <span class="req">*</span></label>
+        <input type="text" id={`${id}-d-company`} name="company" autocomplete="organization" required />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-d-email`}>Work email <span class="req">*</span></label>
+        <input type="email" id={`${id}-d-email`} name="email" autocomplete="email" required />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-d-phone`}>Phone <span class="req">*</span></label>
+        <input type="tel" id={`${id}-d-phone`} name="phone" autocomplete="tel" required />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-d-city`}>City <span class="req">*</span></label>
+        <input type="text" id={`${id}-d-city`} name="city" autocomplete="address-level2" required />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-d-state`}>State <span class="req">*</span></label>
+        <select id={`${id}-d-state`} name="state" autocomplete="address-level1" required>
+          <option value="">Select state...</option>
+          {states.map(([code, label]) => <option value={code}>{label}</option>)}
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for={`${id}-d-website`}>Website</label>
+        <input type="text" id={`${id}-d-website`} name="website" inputmode="url" autocomplete="url" />
+      </div>
+      <div class="form-group">
+        <label for={`${id}-d-relationship`}>Do you buy from Pinnacle Sales today? <span class="req">*</span></label>
+        <select id={`${id}-d-relationship`} name="current-dealer" required>
+          <option value="">Select one...</option>
+          <option value="Yes">Yes</option>
+          <option value="No, but interested">No, but I’m interested</option>
+        </select>
+      </div>
+    </div>
+
+    {lineOptions && (
+      <div class="form-group">
+        <label for={`${id}-d-line`}>Price it in</label>
+        <select id={`${id}-d-line`} name="cabinet-line">
+          <option value="Not sure yet">Not sure yet</option>
+          {lineOptions.map((o) => <option value={o}>{o}</option>)}
+        </select>
+      </div>
+    )}
+
+    <div class="form-group">
+      <label for={`${id}-d-lines`}>Cabinet lines you carry now</label>
+      <input type="text" id={`${id}-d-lines`} name="current-lines" />
+    </div>
+
+    <div class="form-group">
+      <label for={`${id}-d-notes`}>Anything else we should know?</label>
+      <textarea id={`${id}-d-notes`} name="notes" rows="4"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send my request</button>
+  </form>
+</section>
+
+<script is:inline>
+(function () {
+  document.querySelectorAll('[data-price-request]').forEach(function (root) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = '1';
+    root.classList.add('js');
+    var radios = root.querySelectorAll('.who input[type="radio"]');
+    var forms = root.querySelectorAll('.price-form');
+
+    function show() {
+      var picked = root.querySelector('.who input[type="radio"]:checked');
+      forms.forEach(function (f) { f.classList.toggle('open', !!picked && f.dataset.who === picked.value); });
+    }
+    radios.forEach(function (r) { r.addEventListener('change', show); });
+    window.addEventListener('pageshow', show); // a restored choice doesn't fire change
+    show();
+
+    // Stash lead context for the thank-you page, the same way the contact form does
+    forms.forEach(function (f) {
+      f.addEventListener('submit', function () {
+        if (f.elements['bot-field'] && f.elements['bot-field'].value) return;
+        try {
+          sessionStorage.setItem('ps_lead', JSON.stringify({
+            form: f.getAttribute('name'),
+            lead_type: f.dataset.who,
+            source: location.pathname
+          }));
+        } catch (e) {}
+      });
+    });
+  });
+})();
+</script>
+
+<style>
+  .price-request{border:1px solid var(--color-border);background:var(--color-bg-warm);padding:2.5rem;scroll-margin-top:8rem}
+  .price-request h2{margin-top:0}
+  .who{border:0;margin:0 0 .5rem}
+  .who legend{font-weight:700;margin-bottom:.75rem;color:var(--color-black)}
+  .who-options{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .who-option{display:flex;gap:.85rem;align-items:flex-start;border:1px solid var(--color-border);background:#fff;padding:1.1rem 1.25rem;cursor:pointer;line-height:1.5}
+  .who-option:hover{border-color:var(--color-black)}
+  .who-option:has(input:checked){border-color:var(--color-black);box-shadow:inset 0 0 0 1px var(--color-black)}
+  .who-option:has(input:focus-visible){outline:2px solid var(--color-accent-hover);outline-offset:2px}
+  .who-option input{margin-top:.3rem;width:1.1rem;height:1.1rem;flex:none;accent-color:#000}
+  .who-option strong{display:block;color:var(--color-black)}
+  .who-option small{display:block;font-size:.88rem;color:var(--color-muted);margin-top:.2rem}
+  .price-form{margin-top:1.75rem}
+  .price-request.js .price-form{display:none}
+  .price-request.js .price-form.open{display:block}
+  .price-form h3{margin-top:0}
+  .form-note{color:var(--color-muted)}
+  .form-group{margin-bottom:1.25rem}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;align-items:end}
+  .form-row.three{grid-template-columns:1.2fr 1fr .8fr}
+  .form-group label{display:block;font-weight:600;margin-bottom:.4rem;font-size:.95rem;color:var(--color-dark);line-height:1.4}
+  .form-group input,.form-group select,.form-group textarea{width:100%;padding:.7rem .75rem;border:1px solid #bbb;border-radius:0;font-size:1rem;font-family:inherit;background:#fff;color:var(--color-body)}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:#000;box-shadow:0 0 0 3px rgba(200,169,110,0.35)}
+  .req{color:#b42318}
+  .hidden{display:none}
+  @media(max-width:700px){.price-request{padding:1.5rem 1.25rem}.who-options,.form-row,.form-row.three{grid-template-columns:1fr}.price-form .btn{width:100%;padding-inline:1rem}}
+</style>

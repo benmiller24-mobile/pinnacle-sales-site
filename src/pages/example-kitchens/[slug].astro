@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PriceRequest from '../../components/PriceRequest.astro';
+import { exampleKitchens, imagePath, type ExampleKitchen } from '../../data/exampleKitchens';
+
+export function getStaticPaths() {
+  return exampleKitchens.map((k) => ({ params: { slug: k.slug }, props: { kitchen: k } }));
+}
+
+interface Props { kitchen: ExampleKitchen }
+const { kitchen: k } = Astro.props;
+
+const src = (file: string) => imagePath(k.slug, file);
+const others = exampleKitchens.filter((o) => o.slug !== k.slug);
+
+const siteUrl = 'https://pinnaclesales.biz';
+const pageUrl = `${siteUrl}/example-kitchens/${k.slug}/`;
+const allImages = [k.hero, ...k.renderings, k.plan, ...k.elevations];
+
+// The design itself, with every rendering and drawing as an ImageObject.
+// No Offer and no price: pricing is by request only.
+const designSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  '@id': `${pageUrl}#design`,
+  name: k.name,
+  url: pageUrl,
+  description: k.summary,
+  image: allImages.map((img) => ({
+    '@type': 'ImageObject',
+    contentUrl: `${siteUrl}${src(img.file)}`,
+    name: img.caption,
+    description: img.alt,
+    width: img.width,
+    height: img.height,
+  })),
+  creator: { '@type': 'Organization', name: 'Pinnacle Sales', url: siteUrl },
+  keywords: [k.brand, ...k.specs.map((s) => s.value), 'example kitchen', 'cabinet list'].join(', '),
+};
+---
+<BaseLayout
+  title={k.title}
+  description={k.description}
+  schema={designSchema}
+  ogImage={src(k.hero.file)}
+  heroImage={src(k.hero.file)}
+>
+<div class="page-header">
+  <h1>{k.name}</h1>
+  <p>{k.summary}</p>
+  <a class="btn btn-accent" href={`#price-${k.slug}`}>Ask for the price</a>
+</div>
+
+<div class="container kitchen">
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Example Kitchens', href: '/example-kitchens/' }, { name: k.name }]} />
+
+  <figure class="hero-figure">
+    <img src={src(k.hero.file)} alt={k.hero.alt} width={k.hero.width} height={k.hero.height} fetchpriority="high" />
+    <figcaption>{k.hero.caption}</figcaption>
+  </figure>
+
+  <div class="overview">
+    <div>
+      <h2>About this kitchen</h2>
+      {k.about.map((p) => <p>{p}</p>)}
+      <h3>What’s inside</h3>
+      <ul>{k.inside.map((item) => <li>{item}</li>)}</ul>
+    </div>
+    <dl class="specs">
+      {k.specs.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+    </dl>
+  </div>
+
+  {k.renderings.length > 0 && (
+    <section>
+      <h2>Renderings</h2>
+      <div class={`renderings count-${k.renderings.length}`}>
+        {k.renderings.map((img) => (
+          <figure>
+            <img src={src(img.file)} alt={img.alt} width={img.width} height={img.height} loading="lazy" />
+            <figcaption>{img.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section>
+    <h2>Floor plan</h2>
+    <p>Dimensions are in inches. Select a drawing to open it full size.</p>
+    <figure class="drawing plan">
+      <a href={src(k.plan.file)} target="_blank" rel="noopener"><img src={src(k.plan.file)} alt={k.plan.alt} width={k.plan.width} height={k.plan.height} loading="lazy" /></a>
+      <figcaption>{k.plan.caption}</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Elevations</h2>
+    <div class="elevations">
+      {k.elevations.map((img) => (
+        <figure class="drawing">
+          <a href={src(img.file)} target="_blank" rel="noopener"><img src={src(img.file)} alt={img.alt} width={img.width} height={img.height} loading="lazy" /></a>
+          <figcaption>{img.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>Cabinet list</h2>
+    <p>Every cabinet and part in the design. The codes match the drawings.</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">{k.name}: cabinet list with quantities, codes and descriptions</caption>
+        <thead><tr><th scope="col" class="qty">Qty</th><th scope="col">Code</th><th scope="col">Item</th></tr></thead>
+        {k.cabinetList.map((g) => (
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">{g.group}</th></tr>
+            {g.items.map((row) => (
+              <tr><td class="qty">{row.qty}</td><td class="code">{row.code}</td><td>{row.item}</td></tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+    <p class="item-note">{k.listNote}</p>
+  </section>
+
+  <PriceRequest id={k.slug} kitchen={k.name} line={k.line} lineOptions={k.lineOptions} />
+
+  <section class="more">
+    <h2>Keep looking</h2>
+    <div class="more-grid">
+      <div>
+        <h3>More example kitchens</h3>
+        <ul>
+          {others.map((o) => <li><a href={`/example-kitchens/${o.slug}/`}>{o.name}</a></li>)}
+          <li><a href="/example-kitchens/">All example kitchens</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Read more</h3>
+        <ul>{k.readMore.map((r) => <li><a href={r.href}>{r.label}</a></li>)}</ul>
+      </div>
+    </div>
+  </section>
+</div>
+</BaseLayout>
+
+<style>
+  .page-header .btn{margin-top:1.75rem}
+  .kitchen{padding-top:2.5rem;padding-bottom:4rem}
+  .kitchen section{margin-top:3.5rem}
+  .kitchen section>h2,.overview h2{margin-top:0}
+  figure{margin:0}
+  figcaption{font-size:.9rem;color:var(--color-muted);margin-top:.6rem}
+  .hero-figure{margin:1.5rem auto 0;max-width:1084px}
+  .hero-figure img{width:100%}
+  .overview{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;margin-top:3rem;align-items:start}
+  .specs{border-top:1px solid var(--color-border)}
+  .specs>div{border-bottom:1px solid var(--color-border);padding:.85rem 0}
+  .specs dt{font-size:.8rem;color:var(--color-muted)}
+  .specs dd{color:var(--color-black);line-height:1.5}
+  .renderings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:start}
+  .renderings.count-3 figure:first-child,.renderings.count-5 figure:first-child{grid-column:1 / -1}
+  .renderings img{width:100%}
+  .drawing a{display:block;border:1px solid var(--color-border);background:#fff;padding:.75rem;cursor:zoom-in}
+  .drawing a:hover{opacity:1;border-color:var(--color-black)}
+  .drawing a img{width:100%;max-height:640px;object-fit:contain}
+  .hero-figure.drawing img{border:1px solid var(--color-border);padding:1rem}
+  .plan a img{max-height:860px}
+  .elevations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem 1.5rem;align-items:start}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.98rem;line-height:1.5}
+  th,td{text-align:left;padding:.6rem .75rem;border-bottom:1px solid var(--color-border);vertical-align:top}
+  thead th{border-bottom:2px solid var(--color-black);color:var(--color-black)}
+  .qty{width:3.5rem;font-variant-numeric:tabular-nums}
+  .code{width:12rem;color:var(--color-black);overflow-wrap:anywhere}
+  .group th{background:var(--color-bg-warm);color:var(--color-black);padding-top:.75rem}
+  .item-note{font-size:.95rem;color:var(--color-muted);margin:1rem 0 3.5rem}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+  .more-grid h3{margin-top:0}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media(max-width:800px){.overview,.elevations,.renderings,.more-grid{grid-template-columns:1fr}.overview{gap:2rem}.code{width:7.5rem}th,td{padding:.55rem .5rem}.drawing a{padding:.4rem}}
+</style>

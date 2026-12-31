@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DealerCTA from '../../components/DealerCTA.astro';
+import { exampleKitchens, imagePath } from '../../data/exampleKitchens';
+
+const siteUrl = 'https://pinnaclesales.biz';
+
+const faqs = [
+  {
+    q: 'What do I get on each kitchen page?',
+    a: 'You get 2020 renderings, the floor plan, wall elevations and the full cabinet list, with catalog codes and quantities.',
+  },
+  {
+    q: 'How do homeowners get a price?',
+    a: 'Choose “I’m a homeowner” on the kitchen page and tell us your city and ZIP code. We pass your request to one local dealer, and that dealer sends you the price.',
+  },
+  {
+    q: 'How do dealers get wholesale pricing?',
+    a: 'Choose “I’m a kitchen dealer” and tell us about your showroom. We review each request and reply to you directly.',
+  },
+  {
+    q: 'Can I change the size, door or finish?',
+    a: 'Yes. Each kitchen is a starting point. Cabinets are built to order, so your dealer can fit the layout to your room and quote the door style and finish you want.',
+  },
+];
+
+const listSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Example kitchens',
+  itemListElement: exampleKitchens.map((k, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: k.name,
+    url: `${siteUrl}/example-kitchens/${k.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<BaseLayout
+  title="Example Kitchens: Plans and Cabinet Lists | Pinnacle Sales"
+  description="Four complete Shiloh and Eclipse kitchens with 2020 renderings, floor plans, elevations and full cabinet lists. Pick one and ask a dealer for the price."
+  schema={[listSchema, faqSchema]}
+  ogImage={imagePath(exampleKitchens[0].slug, exampleKitchens[0].hero.file)}
+>
+<div class="page-header">
+  <h1>Example Kitchens</h1>
+  <p>Complete kitchens you can study cabinet by cabinet, then ask us to price.</p>
+</div>
+
+<div class="container section">
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Example Kitchens' }]} />
+
+  <p class="intro">Each kitchen here was drawn in 2020 Design with real catalog cabinets. Open one to see the drawings and the full cabinet list. When you find one you like, use the price request on its page.</p>
+
+  <div class="kitchen-grid">
+    {exampleKitchens.map((k) => (
+      <a class="kitchen-card" href={`/example-kitchens/${k.slug}/`}>
+        <div class="card-image">
+          <img src={imagePath(k.slug, k.hero.file)} alt={k.hero.alt} width={k.hero.width} height={k.hero.height} loading="lazy" />
+          <span class="card-brand">{k.brand}</span>
+        </div>
+        <div class="card-body">
+          <h2>{k.name}</h2>
+          <p>{k.summary}</p>
+          <span class="card-cta">See this kitchen &rarr;</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</div>
+
+<div class="content-narrow faqs">
+  <h2>Questions about the example kitchens</h2>
+  {faqs.map((f) => (
+    <div class="faq-item">
+      <h3>{f.q}</h3>
+      <p>{f.a}</p>
+    </div>
+  ))}
+  <p>Want to see finished rooms instead? Browse <a href="/projects/">installed dealer projects</a>, or read about <a href="/brands/shiloh-cabinetry/">Shiloh</a> and <a href="/brands/eclipse-cabinetry/">Eclipse</a>.</p>
+</div>
+
+<DealerCTA />
+</BaseLayout>
+
+<style>
+  .section{padding-top:3rem;padding-bottom:2rem}
+  .intro{max-width:760px;font-size:1.1rem;margin:1.5rem 0 2rem}
+  .kitchen-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.75rem}
+  .kitchen-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;border:1px solid var(--color-border);background:#fff;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+  .kitchen-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,0,0,0.08);opacity:1}
+  .card-image{position:relative;aspect-ratio:16 / 10;overflow:hidden;background:var(--color-bg-alt)}
+  .card-image img{width:100%;height:100%;object-fit:cover}
+  .card-image.drawing{background:#fff;border-bottom:1px solid var(--color-border)}
+  .card-image.drawing img{object-fit:contain;padding:1rem 1rem 2.5rem}
+  .card-brand{position:absolute;bottom:.75rem;left:.75rem;background:rgba(0,0,0,0.75);color:#fff;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:.25rem .6rem}
+  .card-body{padding:1.5rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+  .card-body h2{font-size:1.2rem;margin:0}
+  .card-body p{margin:0;color:var(--color-muted);line-height:1.6;flex:1}
+  .card-cta{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--color-black);margin-top:.4rem}
+  .faqs{padding-top:1rem}
+  .faq-item{border-bottom:1px solid var(--color-border);padding:1.25rem 0}
+  .faq-item h3{margin:0 0 .4rem}
+  .faq-item p{margin:0}
+  .faqs>p{margin-top:2rem}
+  @media(max-width:760px){.kitchen-grid{grid-template-columns:1fr}}
+</style>
