@@ -127,6 +127,15 @@ const designSchema = {
     <p class="item-note">{k.listNote}</p>
   </section>
 
+  <section class="drivers">
+    <h2>What drives the price</h2>
+    <p>We do not publish prices, because the right number depends on your room and your choices. These are the parts of this design that move the price up or down the most.</p>
+    <dl class="driver-list">
+      {k.priceDrivers.map((d) => <div><dt>{d.factor}</dt><dd>{d.detail}</dd></div>)}
+    </dl>
+    <p class="item-note">Ask for the price below and we will connect you with a dealer who can price this design for your room.</p>
+  </section>
+
   <PriceRequest id={k.slug} kitchen={k.name} line={k.line} lineOptions={k.lineOptions} />
 
   <section class="more">
@@ -179,6 +188,11 @@ const designSchema = {
   .code{width:12rem;color:var(--color-black);overflow-wrap:anywhere}
   .group th{background:var(--color-bg-warm);color:var(--color-black);padding-top:.75rem}
   .item-note{font-size:.95rem;color:var(--color-muted);margin:1rem 0 3.5rem}
+  .driver-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem 3rem;margin:1.5rem 0 0}
+  .driver-list div{border-top:1px solid var(--color-border,#e5e2dc);padding-top:1rem}
+  .driver-list dt{font-weight:600;margin-bottom:.35rem}
+  .driver-list dd{margin:0}
+  @media(max-width:800px){.driver-list{grid-template-columns:1fr;gap:1.25rem}}
   .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
   .more-grid h3{margin-top:0}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

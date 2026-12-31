@@ -48,6 +48,12 @@ export interface ExampleKitchen {
   cabinetList: CabinetGroup[];
   /** Shown under the cabinet list: what the list leaves out. */
   listNote: string;
+  /**
+   * What moves the price of this design up or down, in plain words.
+   * No figures of any kind: no dollar amounts, no percentages, no multipliers.
+   * Every line must be true of the 2020 report this kitchen was priced from.
+   */
+  priceDrivers: { factor: string; detail: string }[];
   readMore: { label: string; href: string }[];
 }
 
@@ -134,6 +140,14 @@ export const exampleKitchens: ExampleKitchen[] = [
       ] },
     ],
     listNote: "Appliances, countertops, stone, plumbing, lighting and hardware are not part of the cabinet list.",
+    priceDrivers: [
+      { factor: "Wood species", detail: "Walnut adds a wood charge on top of the cabinets, and it is the largest single line in this design. Choosing a different wood changes the price more than any other choice here." },
+      { factor: "Tall cabinet height", detail: "The tall cabinets are 102 inches high. The two walls of tall cabinets and panels make up most of the cabinet price, so a shorter tall cabinet, or fewer of them, brings it down." },
+      { factor: "Refrigerator panels", detail: "Two full-height walnut panels cover the refrigerator columns. They are among the largest items on the list. Appliances that do not take panels remove them." },
+      { factor: "Glass doors", detail: "The two wall cabinets have glass doors in natural aluminum frames and finished interiors. Both are options added to the cabinet. Solid walnut doors cost less." },
+      { factor: "Interior fittings", detail: "Roll-out trays in all four tall pantries and full-depth shelves are options, priced by the piece. Fewer of them lowers the price." },
+      { factor: "Drawers", detail: "Hardwood dovetail drawers on full-extension guides are charged by the drawer, so the number of drawers matters." },
+    ],
     readMore: [
       { label: "Eclipse Cabinetry", href: "/brands/eclipse-cabinetry/" },
       { label: "Horizontal or vertical grain on Metropolitan doors", href: "/playbook/horizontal-grain-metro-napa-doors/" },
@@ -234,6 +248,14 @@ export const exampleKitchens: ExampleKitchen[] = [
       ] },
     ],
     listNote: "Matching decorative end doors are included where the drawings show them. Appliances, countertops, plumbing, lighting, the docking drawer and hardware are not part of the cabinet list.",
+    priceDrivers: [
+      { factor: "Wood species", detail: "This design is priced in white oak with an Almond stain, with no separate wood charge on the list. A different wood or a painted finish can change that." },
+      { factor: "Specialty cabinets", detail: "The two tall pantry pull-outs, the wood range hood and the corner super susan are the largest items on the list. Plain cabinets with shelves in their place cost less." },
+      { factor: "Decorative ends", detail: "Matching decorative doors finish the exposed ends of the wall cabinets, the island and the refrigerator panel. Each one is an option. Plain finished ends lower the price." },
+      { factor: "Door style", detail: "Five-piece drawer fronts to match the doors are charged by the drawer. Slab drawer fronts cost less." },
+      { factor: "Moldings and trim", detail: "Furniture crown, a face sub rail and under-cabinet trim run the length of the kitchen. A simpler top treatment brings the price down." },
+      { factor: "Custom sizes", detail: "Cabinets and panels built to a size outside the catalog carry a size modification charge. Staying with catalog sizes avoids it." },
+    ],
     readMore: [
       { label: "Eclipse Cabinetry", href: "/brands/eclipse-cabinetry/" },
       { label: "Eclipse frameless cabinetry, a dealer’s guide", href: "/guides/eclipse-frameless-cabinetry/" },
@@ -316,6 +338,13 @@ export const exampleKitchens: ExampleKitchen[] = [
       ] },
     ],
     listNote: "This list is the Eclipse version. The Shiloh version follows the same layout, and some codes and fillers change for face-frame construction. Appliances, countertops, plumbing, lighting and hardware are not part of the cabinet list.",
+    priceDrivers: [
+      { factor: "The line", detail: "This kitchen can be built in Shiloh, with a face frame, or in Eclipse, frameless. The two are priced from different catalogs, so the price depends on which you choose." },
+      { factor: "Wood and paint", detail: "In the Eclipse version, maple and the Shoji White paint are each a separate charge. A different wood or finish changes both." },
+      { factor: "Box construction", detail: "The Eclipse version is drawn with a plywood box, which is an upgrade over the standard box. The standard box lowers the price." },
+      { factor: "Drawers and drawer fronts", detail: "Hardwood dovetail drawers and five-piece drawer fronts are each charged by the drawer. Slab drawer fronts cost less." },
+      { factor: "Corner and pantry storage", detail: "The two corner super susans and the tall pantry with roll-out trays are the largest cabinets on the list. Simpler corner cabinets cost less." },
+    ],
     readMore: [
       { label: "Shiloh Cabinetry", href: "/brands/shiloh-cabinetry/" },
       { label: "Shiloh, Eclipse and Aspect compared", href: "/guides/shiloh-vs-eclipse-vs-aspect/" },
@@ -390,6 +419,13 @@ export const exampleKitchens: ExampleKitchen[] = [
       ] },
     ],
     listNote: "Finishes in the rendering are one combination. Your dealer can quote other laminates, veneers and paints. Appliances, countertops, stools, plumbing, lighting and hardware are not part of the cabinet list.",
+    priceDrivers: [
+      { factor: "The tall wall", detail: "The tall cabinets and the top row above them make up most of the cabinet price. Two tall oven cabinets, a pantry pull-out and finished tall end panels are the largest items." },
+      { factor: "Materials", detail: "This design uses a wood-grain laminate and a matte laminate. Both are priced below the standard finish in this design. Other materials change the price." },
+      { factor: "Lift-up doors", detail: "The top row opens on stay-lift hardware. It is an option on each cabinet. Hinged doors cost less." },
+      { factor: "The Gola channel", detail: "The handleless look needs channel profiles and supports, which are priced as their own parts. A kitchen with pulls does not need them." },
+      { factor: "Finished panels", detail: "Tall end panels and the panels on the end and back of the island are priced by the piece. Fewer exposed ends means fewer panels." },
+    ],
     readMore: [
       { label: "Eclipse Cabinetry", href: "/brands/eclipse-cabinetry/" },
       { label: "Eclipse frameless cabinetry, with Gola finishes", href: "/guides/eclipse-frameless-cabinetry/" },
