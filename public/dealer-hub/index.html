@@ -25,6 +25,32 @@
     // interacts, so we don't lose tracking entirely on idle tabs.
     setTimeout(loadGA, 5000);
   })();
+</script>
+<!-- HubSpot tracking code — Pinnacle Sales portal 244107450 (na2 data centre).
+     Shows in HubSpot which known contacts visit which pages and ties visits
+     to email clicks. Deferred exactly like GA4 above (first interaction or
+     5s) so it never blocks first paint. The loader id "hs-script-loader" is
+     required by HubSpot; the guard stops a second copy loading. -->
+<script>
+  (function() {
+    var HS_SRC = 'https://js-na2.hs-scripts.com/244107450.js';
+    var loaded = false;
+    function loadHS() {
+      if (loaded || document.getElementById('hs-script-loader')) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.type = 'text/javascript';
+      s.id = 'hs-script-loader';
+      s.async = true;
+      s.defer = true;
+      s.src = HS_SRC;
+      document.head.appendChild(s);
+    }
+    var EVENTS = ['scroll','mousemove','mousedown','touchstart','keydown'];
+    var opts = { once: true, passive: true };
+    EVENTS.forEach(function(ev) { window.addEventListener(ev, loadHS, opts); });
+    setTimeout(loadHS, 5000);
+  })();
 </script> <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dealer Hub Login | Pinnacle Sales</title><meta name="description" content="Sign in to the Pinnacle Sales Dealer Hub for product deep dives, support &#38; escalation, and dealer resources."><meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://pinnaclesales.biz/dealer-hub/"><!-- Open Graph --><meta property="og:type" content="website"><meta property="og:title" content="Dealer Hub Login | Pinnacle Sales"><meta property="og:description" content="Sign in to the Pinnacle Sales Dealer Hub for product deep dives, support &#38; escalation, and dealer resources."><meta property="og:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><meta property="og:url" content="https://pinnaclesales.biz/dealer-hub/"><meta property="og:site_name" content="Pinnacle Sales"><!-- Twitter Card --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dealer Hub Login | Pinnacle Sales"><meta name="twitter:description" content="Sign in to the Pinnacle Sales Dealer Hub for product deep dives, support &#38; escalation, and dealer resources."><meta name="twitter:image" content="https://pinnaclesales.biz/images/pinnacle-sales-og.jpg"><!-- Favicon --><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="apple-touch-icon" href="/images/apple-touch-icon.png"><!-- Schema.org JSON-LD --><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Pinnacle Sales","url":"https://pinnaclesales.biz","logo":"https://pinnaclesales.biz/images/pinnacle-sales-logo.webp","description":"Premium cabinetry dealer representative serving 10 Western US states. Six brands: Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone.","foundingDate":"2001","areaServed":["Arizona","California","Colorado","Idaho","Montana","Nevada","New Mexico","Oregon","Utah","Washington"],"contactPoint":{"@type":"ContactPoint","telephone":"+1-480-993-9224","contactType":"sales"},"sameAs":["https://www.linkedin.com/company/pinnacle-sales-kbi"]}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet"><style>.login-page[data-astro-cid-pk5ee2oe]{min-height:70vh;display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem;background:var(--color-bg-alt)}.login-card[data-astro-cid-pk5ee2oe]{background:#fff;border:1px solid var(--color-border);border-radius:8px;padding:3rem;width:100%;max-width:440px}.login-header[data-astro-cid-pk5ee2oe]{text-align:center;margin-bottom:2rem}.login-badge[data-astro-cid-pk5ee2oe]{display:inline-block;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--color-muted);border:1px solid var(--color-border);padding:.2rem .6rem;border-radius:3px;margin-bottom:1rem}.login-header[data-astro-cid-pk5ee2oe] h1[data-astro-cid-pk5ee2oe]{font-size:1.5rem;margin:0 0 .5rem;color:var(--color-black)}.login-header[data-astro-cid-pk5ee2oe] p[data-astro-cid-pk5ee2oe]{font-size:.9rem;color:var(--color-muted);margin:0}.login-form[data-astro-cid-pk5ee2oe]{display:flex;flex-direction:column;gap:1.25rem}.field[data-astro-cid-pk5ee2oe] label[data-astro-cid-pk5ee2oe]{display:block;font-size:.82rem;font-weight:600;color:var(--color-dark);margin-bottom:.35rem;letter-spacing:.02em}.field[data-astro-cid-pk5ee2oe] input[data-astro-cid-pk5ee2oe]{width:100%;padding:.7rem .9rem;border:1px solid var(--color-border);border-radius:4px;font-size:.95rem;font-family:var(--font-body);transition:border-color .15s}.field[data-astro-cid-pk5ee2oe] input[data-astro-cid-pk5ee2oe]:focus{outline:none;border-color:var(--color-dark)}.login-error[data-astro-cid-pk5ee2oe]{color:#b91c1c;font-size:.85rem;margin:0}.login-btn[data-astro-cid-pk5ee2oe]{width:100%;padding:.75rem;background:var(--color-dark);color:#fff;border:none;border-radius:4px;font-size:.95rem;font-family:var(--font-body);cursor:pointer;transition:background .15s}.login-btn[data-astro-cid-pk5ee2oe]:hover{background:#000}.login-footer[data-astro-cid-pk5ee2oe]{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--color-border);text-align:center}.login-footer[data-astro-cid-pk5ee2oe] p[data-astro-cid-pk5ee2oe]{font-size:.82rem;color:var(--color-muted);margin:0}.login-footer[data-astro-cid-pk5ee2oe] a[data-astro-cid-pk5ee2oe]{color:var(--color-dark)}
 </style>
 <link rel="stylesheet" href="/_astro/become-a-shiloh-dealer.CvkeHkU2.css">
