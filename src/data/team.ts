@@ -20,7 +20,7 @@ export const team: TeamMember[] = [
     territory: 'AZ, ID, MT, NM',
     email: 'scott@pinnaclesales.biz',
     photo: '/images/team/scott-miller.jpg',
-    bio: "Has led Pinnacle Sales as Principal since 2001. Before that he spent 24 years designing and selling kitchens (1977–2001), managed Kitchens at the Denver, and founded and owned kitchen cabinetry showrooms in Chicago's northwest suburbs from the late 1980s to the early 1990s. Based in Rio Verde, Arizona.",
+    bio: "Has led Pinnacle Sales as Principal since 2001. Before that he spent 24 years designing and selling kitchens (1977 to 2001), managed Kitchens at the Denver, and founded and owned kitchen cabinetry showrooms in Chicago's northwest suburbs from the late 1980s to the early 1990s. Based in Rio Verde, Arizona.",
   },
   {
     slug: 'ben-miller',
@@ -44,8 +44,8 @@ export const team: TeamMember[] = [
   {
     slug: 'gillian-patriquin',
     name: 'Gillian Patriquin',
-    title: 'Dealer & Training Specialist',
-    territory: 'All Territories | Northern CO',
+    title: 'Dealer Success & 2020 Specialist',
+    territory: 'All Territories',
     email: 'gillian@pinnaclesales.biz',
     photo: '/images/team/gillian-patriquin.jpg',
     bio: "Pinnacle's dealer and training specialist, with a background in interior and cabinetry design. Brings more than a decade of retail management at The Home Depot plus operations management experience at Fastenal. Based in Erie, Colorado.",
