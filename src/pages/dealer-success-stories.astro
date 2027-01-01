@@ -17,7 +17,7 @@ const stories = [
     dealer: "Excelle Kitchen & Bath",
     location: "San Jose, CA",
     brand: "Shiloh Cabinetry",
-    tag: "Inset — Evergreen Fog",
+    tag: "Inset: Evergreen Fog",
     href: "/playbook/excelle-shiloh-inset/",
     image: "/images/blog/excelle-shiloh-inset.webp",
     excerpt: "Shiloh's Inset cabinetry in Evergreen Fog with Rift White Oak Clay accents brings design cohesion and modern charm together in a California kitchen."
@@ -62,7 +62,7 @@ const testimonials = [
     image: "/images/brands/dealer-kitchen-barn.webp"
   },
   {
-    quote: "Pinnacle Sales has been an exceptional partner to our team and to WW. Their support goes far beyond basic sales representation — they are responsive, proactive, and consistently invested in helping both our staff and our clients succeed. Behind the scenes, their communication, follow-through, and problem-solving make a real difference in day-to-day operations. As our business has grown, Pinnacle has continued to elevate their level of service, adapting to our needs while maintaining professionalism and reliability. We value the partnership greatly and appreciate the trust, collaboration, and support they provide.",
+    quote: "Pinnacle Sales has been an exceptional partner to our team and to WW. Their support goes far beyond basic sales representation. They are responsive, proactive, and consistently invested in helping both our staff and our clients succeed. Behind the scenes, their communication, follow-through, and problem-solving make a real difference in day-to-day operations. As our business has grown, Pinnacle has continued to elevate their level of service, adapting to our needs while maintaining professionalism and reliability. We value the partnership greatly and appreciate the trust, collaboration, and support they provide.",
     name: "Wendy Sprague",
     title: "",
     company: "All About Cabinets and Countertops",
@@ -90,7 +90,7 @@ const testimonials = [
   }
 ];
 ---
-<BaseLayout title="Kitchen Dealer Testimonials — Shiloh, Eclipse & Pronorm | Pinnacle Sales" description="How Western US kitchen dealers grow with Shiloh, Eclipse, Aspect, and Pronorm through Pinnacle Sales. Testimonials and project case studies.">
+<BaseLayout title="Kitchen Dealer Testimonials: Shiloh, Eclipse & Pronorm | Pinnacle Sales" description="How Western US kitchen dealers grow with Shiloh, Eclipse, Aspect, and Pronorm through Pinnacle Sales. Testimonials and project case studies.">
 
 <div class="page-header">
   <h1>Dealer Success Stories</h1>
@@ -116,7 +116,7 @@ const testimonials = [
               <p class="testimonial-role">
                 {t.title && <span>{t.title}, </span>}
                 <a href={t.url} target="_blank" rel="noopener">{t.company}</a>
-                {t.location && <span> — {t.location}</span>}
+                {t.location && <span>, {t.location}</span>}
               </p>
             </div>
           </div>
@@ -156,7 +156,7 @@ const testimonials = [
 <section class="section section-alt">
   <div class="content-narrow" style="text-align:center;">
     <h2>Want to Be Featured?</h2>
-    <p>We're always looking to highlight outstanding dealer projects. Submit your best installs with quality images and a short project summary — your work could be the next Playbook case study.</p>
+    <p>We're always looking to highlight outstanding dealer projects. Submit your best installs with quality images and a short project summary. Your work could be the next Playbook case study.</p>
     <p style="margin-bottom:2rem;">
       <a href="mailto:marketing@pinnaclesales.biz" class="btn btn-primary">Submit a Project</a>
     </p>

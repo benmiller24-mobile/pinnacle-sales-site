@@ -9,7 +9,7 @@ export interface Props {
   activeSection?: string;
 }
 
-const { title, description = 'Pinnacle Sales Dealer Hub — resources, training, and support for authorized dealers.', activeSection } = Astro.props;
+const { title, description = 'Pinnacle Sales Dealer Hub: resources, training, and support for authorized dealers.', activeSection } = Astro.props;
 
 const navGroups = [
   {
@@ -51,7 +51,7 @@ const navGroups = [
   },
 ];
 
-// Older pages pass activeSection values that predate the grouped nav —
+// Older pages pass activeSection values that predate the grouped nav - 
 // map them onto the current labels so highlighting keeps working.
 const sectionAliases: Record<string, string> = {
   'Forms': 'Forms & Downloads',
@@ -91,7 +91,7 @@ const currentSection = (activeSection && sectionAliases[activeSection]) || activ
 <body>
   <Header />
 
-  <!-- Auth gate — hides content until verified -->
+  <!-- Auth gate - hides content until verified -->
   <div id="auth-gate" style="display:none;">
     <div class="hub-layout">
       <aside class="hub-sidebar">
@@ -256,7 +256,7 @@ const currentSection = (activeSection && sectionAliases[activeSection]) || activ
     padding: 3rem 3.5rem;
     max-width: 1080px;
   }
-  /* Cards that are links should never inherit the body-link underline —
+  /* Cards that are links should never inherit the body-link underline - 
      it turns multi-line card copy into "link soup" on presentation pages. */
   .hub-main :global(a.dive-card),
   .hub-main :global(a.dive-card *),

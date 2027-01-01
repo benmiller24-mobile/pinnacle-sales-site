@@ -4,7 +4,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import DealerCTA from '../components/DealerCTA.astro';
 const faqs = [
   {q:"What states does Pinnacle Sales cover?", a:"Pinnacle Sales serves kitchen and bath dealers across Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Utah, and Washington for WW Wood Products brands. Pronorm German Kitchens are available nationwide."},
-  {q:"Are you Pinnacle Sales Group?", a:"No. Pinnacle Sales is a Western US kitchen and bath cabinetry manufacturer's representative. Pinnacle Sales Group is a separate Florida appliance and outdoor living distributor — they are at pinnaclesalesgroup.com."},
+  {q:"Are you Pinnacle Sales Group?", a:"No. Pinnacle Sales is a Western US kitchen and bath cabinetry manufacturer's representative. Pinnacle Sales Group is a separate Florida appliance and outdoor living distributor. They are at pinnaclesalesgroup.com."},
   {q:"What brands does Pinnacle Sales represent?", a:"Six: Shiloh, Eclipse, Aspect, Vistora, Pronorm and US Stone. See how they fit together in <a href='/guides/one-showroom-six-lines/'>One Showroom, Six Lines</a>."},
   {q:"What does \"American depths\" mean for Pronorm?", a:"Pronorm builds base cabinets at 625mm deep on Y-Line and X-Line and 615mm on Proline128, close to U.S. standard depth, so they fit American countertops and appliances without workarounds. Full dealer spec: <a href='/guides/pronorm-american-depths/'>Pronorm American Depths</a>."},
   {q:"How do I become a dealer?", a:"Apply on the <a href='/become-a-dealer/'>Become a Dealer</a> page, and a rep calls you within one business day. Every W. W. Wood account gets access to Shiloh, Eclipse, Aspect and Vistora. The full process is in <a href='/guides/how-to-become-a-kitchen-cabinet-dealer/'>How to Become a Kitchen Cabinet Dealer</a>."},
@@ -22,7 +22,7 @@ const faqs = [
 const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 const faqSchema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":faqs.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":stripTags(f.a)}}))};
 ---
-<BaseLayout title="Kitchen Cabinet Dealer FAQs — Brands, Territories & Support | Pinnacle Sales" description="Frequently asked questions about becoming a Pinnacle Sales dealer, our cabinetry brands, lead times, territory coverage, and dealer support services." schema={faqSchema}>
+<BaseLayout title="Kitchen Cabinet Dealer FAQs: Brands, Territories & Support | Pinnacle Sales" description="Frequently asked questions about becoming a Pinnacle Sales dealer, our cabinetry brands, lead times, territory coverage, and dealer support services." schema={faqSchema}>
 <div class="page-header"><h1>Frequently Asked Questions</h1><p>Everything you need to know about partnering with Pinnacle Sales.</p></div>
 <div class="content-narrow section">
 <Breadcrumbs items={[{name:'Home',href:'/'},{name:'FAQs'}]} />
@@ -43,7 +43,7 @@ const faqSchema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity
   <li><a href="/guides/face-frame-vs-frameless/">Face-frame vs frameless on a dealer floor</a></li>
 </ul>
 
-<p class="faq-more">Have a question we didn't answer? <a href="/contact/">Contact us</a> — we reply within one business day.</p>
+<p class="faq-more">Have a question we didn't answer? <a href="/contact/">Contact us</a>: we reply within one business day.</p>
 </div>
 
 <DealerCTA />

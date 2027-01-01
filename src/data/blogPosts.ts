@@ -12,7 +12,7 @@ export const blogPosts = [
   {
     slug: 'hpl-terra-colors-discontinued',
     title: "Discontinued at the End of 2026: Five Terra HPL Colors",
-    excerpt: "Craft Elm, Harvest Walnut, Lakefront Elm, Mission Maple, and Whiskey Oak — five HPL colors from Rauvisio's Terra line — won't be available after the end of 2026. Review open jobs, confirm large orders early, and pull the samples.",
+    excerpt: "Craft Elm, Harvest Walnut, Lakefront Elm, Mission Maple, and Whiskey Oak, five HPL colors from Rauvisio's Terra line, won't be available after the end of 2026. Review open jobs, confirm large orders early, and pull the samples.",
     author: 'Ben Miller',
     date: '2026-10-02',
     category: 'Product Updates',
@@ -21,7 +21,7 @@ export const blogPosts = [
   {
     slug: 'eclipse-painted-procore-plywood',
     title: "Eclipse Now Offers Painted Finishes on ProCore Plywood",
-    excerpt: "Painted Eclipse orders with a Maple or White interior now get painted ProCore plywood finished ends, wall bottoms, and utility tops — the same upgrade stain got earlier this year. Plywood upcharge stays 10%; applicable orders have already transitioned.",
+    excerpt: "Painted Eclipse orders with a Maple or White interior now get painted ProCore plywood finished ends, wall bottoms, and utility tops, the same upgrade stain got earlier this year. Plywood upcharge stays 10%; applicable orders have already transitioned.",
     author: 'Ben Miller',
     date: '2026-09-15',
     category: 'Product Updates',
@@ -39,7 +39,7 @@ export const blogPosts = [
   },
   {
     slug: 'cambridge-door-style',
-    title: "New Door Style: Cambridge — Malibu with an Applied Moulding",
+    title: "New Door Style: Cambridge, Malibu with an Applied Moulding",
     excerpt: "Cambridge adds an applied moulding to Malibu: 2″ total rail and stile, a door just under 7/8″ thick, and a solid, reversed flat insert panel. Shown in the new Maple Honey stain.",
     author: 'Ben Miller',
     date: '2026-09-04',
@@ -49,7 +49,7 @@ export const blogPosts = [
   {
     slug: 'elevated-spaces-shiloh-inset-kitchen',
     title: "Painted Inset Meets Rift White Oak: Elevated Spaces' Two-Finish Shiloh Kitchen",
-    excerpt: "Chris Leach of Elevated Spaces pairs Shiloh beaded inset maple in Polar with rift cut white oak in Whitewash — a case study in using a painted perimeter and one wood finish to keep a big kitchen bright but layered.",
+    excerpt: "Chris Leach of Elevated Spaces pairs Shiloh beaded inset maple in Polar with rift cut white oak in Whitewash, a case study in using a painted perimeter and one wood finish to keep a big kitchen bright but layered.",
     author: 'Ben Miller',
     date: '2026-09-04',
     category: 'Dealer Spotlights',
@@ -58,7 +58,7 @@ export const blogPosts = [
   {
     slug: 'shiloh-eclipse-bridged-doors',
     title: "Bridged Doors: A No-Charge Modification in Shiloh and Eclipse",
-    excerpt: "A full-height door with the look of a drawer stack — at no charge, in full overlay/frameless, inset, and modern inset. Best on vanity sink bases, pantry lowers, and dishwasher panels. Spec limits and excluded styles inside.",
+    excerpt: "A full-height door with the look of a drawer stack, at no charge, in full overlay/frameless, inset, and modern inset. Best on vanity sink bases, pantry lowers, and dishwasher panels. Spec limits and excluded styles inside.",
     author: 'Ben Miller',
     date: '2026-08-11',
     category: 'Product Updates',
@@ -79,7 +79,7 @@ export const blogPosts = [
   },
   {
     slug: 'maple-honey-stain',
-    title: "New Stain: Maple Honey — A Light Brown for Shiloh and Eclipse",
+    title: "New Stain: Maple Honey, a Light Brown for Shiloh and Eclipse",
     excerpt: "A newly released light-brown stain on maple, orderable now ahead of the spec book and 2020 Design, and compatible with glazes and highlights. Free color chip for your showroom; full-size samples at your showroom discount.",
     author: 'Ben Miller',
     date: '2026-07-31',
@@ -98,8 +98,8 @@ export const blogPosts = [
   },
   {
     slug: 'ib-16-ironing-board-discontinued',
-    title: "Discontinued: Ironing Board 16 (IB-16) in Shiloh and Eclipse — Use the IB-18",
-    excerpt: "No new orders with the IB-16 as of July 29, 2026; orders already in-house will be filled. The IB-18 fits 18″–21″ wide, 21″ or 24″ deep cabinets. 2020 and ProKitchen catalogs aren't updated yet.",
+    title: "Discontinued: Ironing Board 16 (IB-16) in Shiloh and Eclipse. Use the IB-18",
+    excerpt: "No new orders with the IB-16 as of July 29, 2026; orders already in-house will be filled. The IB-18 fits 18″ to 21″ wide, 21″ or 24″ deep cabinets. 2020 and ProKitchen catalogs aren't updated yet.",
     author: 'Ben Miller',
     date: '2026-07-29',
     category: 'Product Updates',
@@ -128,7 +128,7 @@ export const blogPosts = [
   {
     slug: 'pinnacle-us-stone-group-partnership',
     title: 'Pinnacle Sales Now Distributes US Stone Group Luxury Surfaces',
-    excerpt: "Pinnacle Sales has partnered with US Stone Group to distribute luxury natural stone, semi-precious gemstone, and Italian porcelain slabs across the Western U.S. — now you can spec the countertop and the cabinetry from one rep.",
+    excerpt: "Pinnacle Sales has partnered with US Stone Group to distribute luxury natural stone, semi-precious gemstone, and Italian porcelain slabs across the Western U.S. Now you can spec the countertop and the cabinetry from one rep.",
     author: 'Ben Miller',
     date: '2026-06-14',
     category: 'Product Updates',
@@ -147,7 +147,7 @@ export const blogPosts = [
   {
     slug: 'arched-cabinet-doors-shiloh-eclipse',
     title: "Getting the Arched Look in Shiloh and Eclipse: Contour Doors, Arched Inserts, and Custom Arches",
-    excerpt: "Three ways to spec arches: Contour Doors from the spec book (glass-prep available, wall sizes 24″–48″), square doors with arched insert panels, and fully arched doors by custom quote.",
+    excerpt: "Three ways to spec arches: Contour Doors from the spec book (glass-prep available, wall sizes 24″ to 48″), square doors with arched insert panels, and fully arched doors by custom quote.",
     author: 'Ben Miller',
     date: '2026-06-09',
     category: 'Product Education',
@@ -156,7 +156,7 @@ export const blogPosts = [
   {
     slug: 'pronorm-weeks-mitchell-scottsdale',
     title: 'Dark Steel Meets Ultra Matte Black: A Pronorm Desert Kitchen in Scottsdale',
-    excerpt: "Weeks & Mitchell pairs Pronorm's Dark Steel finish with Ultra Matte Black Lacquer in a vaulted Scottsdale great room — a case study in using two flat, modern finishes to frame a dramatic waterfall-marble island.",
+    excerpt: "Weeks & Mitchell pairs Pronorm's Dark Steel finish with Ultra Matte Black Lacquer in a vaulted Scottsdale great room, a case study in using two flat, modern finishes to frame a dramatic waterfall-marble island.",
     author: 'Ben Miller',
     date: '2026-06-08',
     category: 'Dealer Success',
@@ -166,7 +166,7 @@ export const blogPosts = [
   {
     slug: 'paint-look-white-oak-stains',
     title: 'Stain That Reads Like Paint: New White Oak Finishes in Warm Stone, Evening Tide, and Deep Water',
-    excerpt: "Three new heavy-pigment stain finishes on White Oak that read like painted cabinetry from across the room — Warm Stone (cream), Evening Tide (charcoal), and Deep Water (slate blue-gray) — while letting the grain telegraph through. Designer positioning, where each one wins, and how to get samples.",
+    excerpt: "Three new heavy-pigment stain finishes on White Oak that read like painted cabinetry from across the room: Warm Stone (cream), Evening Tide (charcoal), and Deep Water (slate blue-gray), while letting the grain telegraph through. Designer positioning, where each one wins, and how to get samples.",
     author: 'Ben Miller',
     date: '2026-06-02',
     category: 'Product Updates',
@@ -175,7 +175,7 @@ export const blogPosts = [
   },
   {
     slug: 'eclipse-procore-veneer-finished-ends',
-    title: 'Eclipse Brings Back Veneered Finished Ends — Now Standard on ProCore Plywood Stain Orders',
+    title: 'Eclipse Brings Back Veneered Finished Ends: Now Standard on ProCore Plywood Stain Orders',
     excerpt: "W.W. Wood now builds veneered ProCore plywood on every applicable Eclipse plywood stain order: veneered finished ends, wall bottoms, and utility tops, in 12 species. Plywood upcharge stays at 10%. Paint on ProCore followed in September 2026; acrylics, HPLs, PVs, and TFLs remain Partial Plywood.",
     author: 'Ben Miller',
     date: '2026-05-27',
@@ -187,7 +187,7 @@ export const blogPosts = [
   {
     slug: 'shiloh-eclipse-bifold-doors',
     title: 'New Door Option: Bifold (BFD) Doors Now Available in Shiloh and Eclipse',
-    excerpt: "W.W. Wood Products has released Bifold Doors (BFD) for Shiloh and Eclipse — production-ready and orderable today on most stock wall cabinets 21″–48″ wide. Soft-close hinges, $672 per set. The catch: the SKUs aren't in 20/20, ProKitchens, or Interactive catalogs yet, so you'll need to add it as a modification line.",
+    excerpt: "W.W. Wood Products has released Bifold Doors (BFD) for Shiloh and Eclipse, production-ready and orderable today on most stock wall cabinets 21″ to 48″ wide. Soft-close hinges, $672 per set. The catch: the SKUs aren't in 20/20, ProKitchens, or Interactive catalogs yet, so you'll need to add it as a modification line.",
     author: 'Ben Miller',
     date: '2026-05-18',
     category: 'Product Updates',
@@ -197,7 +197,7 @@ export const blogPosts = [
   {
     slug: 'wolf-renovations-grand-opening',
     title: 'Ribbon Cutting at Wolf Renovations: A New Shiloh + Eclipse Showroom in the Bay Area',
-    excerpt: "Wolf Renovations just opened their new San Francisco Bay Area showroom — multiple full-scale Shiloh and Eclipse kitchen and bath vignettes, including a dedicated Eclipse door-style display. A walkthrough of the room.",
+    excerpt: "Wolf Renovations just opened their new San Francisco Bay Area showroom, with multiple full-scale Shiloh and Eclipse kitchen and bath vignettes, including a dedicated Eclipse door-style display. A walkthrough of the room.",
     author: 'Ben Miller',
     date: '2026-05-05',
     category: 'Dealer Success',
@@ -207,7 +207,7 @@ export const blogPosts = [
   {
     slug: 'designing-pronorm-in-winner-5blox-san-pedro',
     title: 'Designing Pronorm in Winner: A 5 Blox San Pedro Display',
-    excerpt: "How Pinnacle Sales designs every Pronorm kitchen for our dealers in Winner CAD by Cyncly — what's in the package and why it matters. Inside: the brushed-brass-handleless display we just drew up for 5 Blox in San Pedro.",
+    excerpt: "How Pinnacle Sales designs every Pronorm kitchen for our dealers in Winner CAD by Cyncly: what's in the package and why it matters. Inside: the brushed-brass-handleless display we just drew up for 5 Blox in San Pedro.",
     author: 'Ben Miller',
     date: '2026-05-01',
     category: 'Showroom Tools',
@@ -226,7 +226,7 @@ export const blogPosts = [
   {
     slug: 'pronorm-linear-oak-santa-barbara',
     title: 'Warm Modernism Under the Beams: A Linear Oak Pronorm Kitchen in Santa Barbara',
-    excerpt: "Designer Gillian Amery (The Kitchen Company) pairs Pronorm's Linear oak door with a beamed Santa Barbara ranch — a case study in selling German cabinetry into warm architecture.",
+    excerpt: "Designer Gillian Amery (The Kitchen Company) pairs Pronorm's Linear oak door with a beamed Santa Barbara ranch, a case study in selling German cabinetry into warm architecture.",
     author: 'Ben Miller',
     date: '2026-04-22',
     category: 'Dealer Success',
@@ -236,7 +236,7 @@ export const blogPosts = [
   {
     slug: 'caruso-kitchens-eclipse-showroom',
     title: 'Caruso Kitchens + Eclipse Cabinetry: An Installed Kitchen That Sells Itself',
-    excerpt: "See how Caruso Kitchens captured one of their real installed Eclipse kitchens on video — and why filming finished projects in real homes, not just showrooms, is the highest-converting content a dealer can make in 2026.",
+    excerpt: "See how Caruso Kitchens captured one of their real installed Eclipse kitchens on video, and why filming finished projects in real homes, not just showrooms, is the highest-converting content a dealer can make in 2026.",
     author: 'Ben Miller',
     date: '2026-04-15',
     category: 'Dealer Spotlights',
@@ -245,7 +245,7 @@ export const blogPosts = [
   {
     slug: 'grain-matched-white-oak-metro-straw',
     title: 'Grain Matched White Oak Veneer in Metro Door Style with Straw Finish',
-    excerpt: "A showroom walkthrough from Greenwood Cabinet & Stone featuring Eclipse's grain matched white oak veneer — and why dealers must be making their own content.",
+    excerpt: "A showroom walkthrough from Greenwood Cabinet & Stone featuring Eclipse's grain matched white oak veneer, and why dealers must be making their own content.",
     author: 'Ben Miller',
     date: '2026-04-15',
     category: 'Product Updates',
@@ -254,7 +254,7 @@ export const blogPosts = [
   {
     slug: '5blox-shiloh-eclipse-yosemite-brown-display',
     title: "5 Blox's New Display Win: Shiloh and Eclipse in White Oak Yosemite Brown",
-    excerpt: "5 Blox's latest showroom win brings Shiloh in Square Beaded Inset and Flush Inset together with Eclipse in the Napa door style — all in WW Wood's White Oak Yosemite Brown finish. Designed by Calinia Henry.",
+    excerpt: "5 Blox's latest showroom win brings Shiloh in Square Beaded Inset and Flush Inset together with Eclipse in the Napa door style, all in WW Wood's White Oak Yosemite Brown finish. Designed by Calinia Henry.",
     author: 'Ben Miller',
     date: '2026-04-02',
     category: 'Dealer Success',
@@ -263,7 +263,7 @@ export const blogPosts = [
   {
     slug: 'top-10-finishes-species-2026',
     title: "What Clients Are Ordering: W.W. Wood's Top 10 Finishes and Species for 2026",
-    excerpt: "Walnut Natural is the #1 finish, whites hold four of the top five, and Rift White Oak takes three spots. W.W. Wood's February 2026 Top 10 lists — and how to use them to plan your sample wall.",
+    excerpt: "Walnut Natural is the #1 finish, whites hold four of the top five, and Rift White Oak takes three spots. W.W. Wood's February 2026 Top 10 lists, and how to use them to plan your sample wall.",
     author: 'Ben Miller',
     date: '2026-03-06',
     category: 'Design Trends',
@@ -302,7 +302,7 @@ export const blogPosts = [
   },
   {
     slug: 'shiloh-edge-banded-shelf',
-    title: 'New from Shiloh — 1¼″ Edge-Banded Shelf',
+    title: 'New from Shiloh: 1¼″ Edge-Banded Shelf',
     excerpt: 'A clean, high-quality plywood shelf solution for open cabinetry and display applications with finished edges on all four sides.',
     author: 'Ben Miller',
     date: '2026-02-05',
