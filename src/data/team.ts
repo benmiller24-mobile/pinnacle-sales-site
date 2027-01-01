@@ -44,8 +44,8 @@ export const team: TeamMember[] = [
   {
     slug: 'gillian-patriquin',
     name: 'Gillian Patriquin',
-    title: 'Dealer & Training Specialist',
-    territory: 'All Territories | Northern CO',
+    title: 'Dealer Success & 2020 Specialist',
+    territory: 'All Territories',
     email: 'gillian@pinnaclesales.biz',
     photo: '/images/team/gillian-patriquin.jpg',
     bio: "Pinnacle's dealer and training specialist, with a background in interior and cabinetry design. Brings more than a decade of retail management at The Home Depot plus operations management experience at Fastenal. Based in Erie, Colorado.",
