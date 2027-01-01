@@ -20,7 +20,7 @@ export const team: TeamMember[] = [
     territory: 'AZ, ID, MT, NM',
     email: 'scott@pinnaclesales.biz',
     photo: '/images/team/scott-miller.jpg',
-    bio: "Has led Pinnacle Sales as Principal since 2001. Before that he spent 24 years designing and selling kitchens (1977–2001), managed Kitchens at the Denver, and founded and owned kitchen cabinetry showrooms in Chicago's northwest suburbs from the late 1980s to the early 1990s. Based in Rio Verde, Arizona.",
+    bio: "Has led Pinnacle Sales as Principal since 2001. Before that he spent 24 years designing and selling kitchens (1977 to 2001), managed Kitchens at the Denver, and founded and owned kitchen cabinetry showrooms in Chicago's northwest suburbs from the late 1980s to the early 1990s. Based in Rio Verde, Arizona.",
   },
   {
     slug: 'ben-miller',
