@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Testimonials from '../components/Testimonials.astro';
-const contactSchema = {"@context":"https://schema.org","@type":"ContactPage","name":"Become a Pinnacle Sales Dealer","description":"Apply to become a Pinnacle Sales kitchen and bath cabinetry dealer. Carry six brands — Shiloh, Eclipse, Aspect, Vistora, Pronorm, and US Stone — across 10 Western US states (Pronorm nationwide).","mainEntity":{"@type":"Organization","name":"Pinnacle Sales","url":"https://pinnaclesales.biz","contactPoint":{"@type":"ContactPoint","telephone":"+1-480-993-9224","contactType":"sales","email":"info@pinnaclesales.biz","areaServed":["Arizona","California","Colorado","Idaho","Montana","Nevada","New Mexico","Oregon","Utah","Washington"],"availableLanguage":["English"]}},"potentialAction":{"@type":"ApplyAction","name":"Apply to become a dealer","target":"https://pinnaclesales.biz/become-a-dealer/#apply"}};
+const contactSchema = {"@context":"https://schema.org","@type":"ContactPage","name":"Become a Pinnacle Sales Dealer","description":"Apply to become a Pinnacle Sales kitchen and bath cabinetry dealer. Carry six brands (Shiloh, Eclipse, Aspect, Vistora, Pronorm, and US Stone) across 10 Western US states (Pronorm nationwide).","mainEntity":{"@type":"Organization","name":"Pinnacle Sales","url":"https://pinnaclesales.biz","contactPoint":{"@type":"ContactPoint","telephone":"+1-480-993-9224","contactType":"sales","email":"info@pinnaclesales.biz","areaServed":["Arizona","California","Colorado","Idaho","Montana","Nevada","New Mexico","Oregon","Utah","Washington"],"availableLanguage":["English"]}},"potentialAction":{"@type":"ApplyAction","name":"Apply to become a dealer","target":"https://pinnaclesales.biz/become-a-dealer/#apply"}};
 
 // Response promise. Keep in step with SAME_DAY_CUTOFF_HOUR in netlify/functions/submission-created/copy.mjs,
 // which is what the automated reply to the prospect actually says.
@@ -22,14 +22,14 @@ const dealerFaqs = [
   {q:"What does it cost to become a dealer?", a:"There is no fee to apply or to become an authorized dealer. Minimum order requirements and display commitments vary by brand and program; we'll walk through the specifics for the lines you're interested in during your introductory call."},
   {q:"Do you offer protected dealer territories?", a:"Yes. Territory protection varies by brand and market. Pronorm German Kitchens are available nationwide with protected dealer territories, and we manage territory carefully for our WW Wood Products lines (Shiloh, Eclipse, Aspect, Vistora) across the 10 Western states we represent. Details: <a href='/guides/protected-dealer-territories/'>protected dealer territories</a>."},
   {q:"Which states does Pinnacle Sales cover?", a:"We represent dealers across Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Utah, and Washington for WW Wood Products brands. Pronorm German Kitchens are available to qualified dealers nationwide."},
-  {q:"Can I carry Pronorm without carrying the WW Wood Products brands?", a:"Yes. Pronorm is imported and supported in the U.S. by European Kitchen Distributors (EKD), Pronorm’s exclusive U.S. distributor, which works hand in hand with Pinnacle Sales. Pronorm has protected territories nationwide — regardless of whether you carry Shiloh, Eclipse, Aspect, or Vistora."},
-  {q:"What support do you provide after I become a dealer?", a:"Hands-on in-person sales training, 2020/Winner design and quoting support, showroom merchandising and display programs, co-branded marketing resources, factory access and tours, and ongoing business development — we work alongside your team to close more projects."},
+  {q:"Can I carry Pronorm without carrying the WW Wood Products brands?", a:"Yes. Pronorm is imported and supported in the U.S. by European Kitchen Distributors (EKD), Pronorm’s exclusive U.S. distributor, which works hand in hand with Pinnacle Sales. Pronorm has protected territories nationwide, regardless of whether you carry Shiloh, Eclipse, Aspect, or Vistora."},
+  {q:"What support do you provide after I become a dealer?", a:"Hands-on in-person sales training, 2020/Winner design and quoting support, showroom merchandising and display programs, co-branded marketing resources, factory access and tours, and ongoing business development. We work alongside your team to close more projects."},
   {q:"What types of businesses do you work with?", a:"Independent kitchen and bath showrooms, design-build firms, custom home builders, interior design studios that sell product, and multi-location dealer groups. Dealers do best with experienced kitchen designers on staff who have designed and ordered made-to-order semi-custom and custom cabinetry."}
 ];
 const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 const dealerFaqSchema = {"@context":"https://schema.org","@type":"FAQPage","mainEntity":dealerFaqs.map(f=>({"@type":"Question","name":f.q,"acceptedAnswer":{"@type":"Answer","text":stripTags(f.a)}}))};
 ---
-<BaseLayout title="Become a Kitchen Cabinet Dealer — Shiloh, Eclipse, Pronorm | Pinnacle Sales" description="Apply to become a Pinnacle Sales dealer. Six brands — Shiloh, Eclipse, Aspect, Vistora, Pronorm, and US Stone — plus training, showroom support, and territory protection." schema={[contactSchema, dealerFaqSchema]}>
+<BaseLayout title="Become a Kitchen Cabinet Dealer: Shiloh, Eclipse, Pronorm | Pinnacle Sales" description="Apply to become a Pinnacle Sales dealer. Six brands (Shiloh, Eclipse, Aspect, Vistora, Pronorm, and US Stone) plus training, showroom support, and territory protection." schema={[contactSchema, dealerFaqSchema]}>
 <div class="page-header"><h1>Become a Pinnacle Sales Dealer</h1><p>Partner with the leading cabinetry rep firm in the Western US. Six premium brands, one trusted partnership.</p><div class="header-ctas"><a href="#apply" class="btn btn-white header-apply">Apply Now</a><a href="#territory-check" class="btn btn-ghost header-apply">See what's open near you</a></div></div>
 <div class="content-narrow section">
 <Breadcrumbs items={[{name:'Home',href:'/'},{name:'Become a Dealer'}]} />
@@ -45,7 +45,7 @@ const dealerFaqSchema = {"@context":"https://schema.org","@type":"FAQPage","main
 </div>
 <div class="benefit">
 <h3>Hands-On Sales Training</h3>
-<p>We train your sales team in person — product knowledge, competitive positioning, objection handling, and closing strategies tailored to your market. Not webinars. Real training in your showroom with your team.</p>
+<p>We train your sales team in person: product knowledge, competitive positioning, objection handling, and closing strategies tailored to your market. Not webinars. Real training in your showroom with your team.</p>
 </div>
 <div class="benefit">
 <h3>Showroom Merchandising</h3>
@@ -85,7 +85,7 @@ const dealerFaqSchema = {"@context":"https://schema.org","@type":"FAQPage","main
 
 <p>We serve dealers in Arizona, California, Colorado, Idaho, Montana, Nevada, New Mexico, Oregon, Utah, and Washington. Pronorm German Kitchens are available nationwide with protected dealer territories.</p>
 
-<p>Territory availability varies by brand and market, and we don't publish a dealer locator — so just ask.</p>
+<p>Territory availability varies by brand and market, and we don't publish a dealer locator, so just ask.</p>
 
 <div class="territory-check" id="territory-check">
 <div class="territory-check-intro">
@@ -131,7 +131,7 @@ const dealerFaqSchema = {"@context":"https://schema.org","@type":"FAQPage","main
 <div class="form-group">
 <label for="tc-brand">Brand you're considering</label>
 <select id="tc-brand" name="brand">
-<option value="">Not sure yet — happy to talk it through</option>
+<option value="">Not sure yet: happy to talk it through</option>
 {brands.map((b) => <option value={b}>{b}</option>)}
 </select>
 </div>
@@ -150,10 +150,10 @@ const dealerFaqSchema = {"@context":"https://schema.org","@type":"FAQPage","main
 <ul>
   <li><a href="/guides/become-a-shiloh-dealer/">Become a Shiloh dealer</a></li>
   <li><a href="/guides/how-to-become-a-kitchen-cabinet-dealer/">How to become a kitchen cabinet dealer</a></li>
-  <li><a href="/guides/protected-dealer-territories/">Protected dealer territories</a> — WW Wood West vs Pronorm nationwide</li>
+  <li><a href="/guides/protected-dealer-territories/">Protected dealer territories</a>: WW Wood West vs Pronorm nationwide</li>
   <li><a href="/guides/pronorm-american-depths/">What American depths means for Pronorm</a></li>
   <li><a href="/guides/one-showroom-six-lines/">One showroom, six lines</a></li>
-  <li><a href="/guides/face-frame-vs-frameless/">Face-frame vs frameless on a dealer floor</a> — Shiloh vs Eclipse, same factory</li>
+  <li><a href="/guides/face-frame-vs-frameless/">Face-frame vs frameless on a dealer floor</a>: Shiloh vs Eclipse, same factory</li>
 </ul>
 
 <h2>Dealer Program FAQs</h2>

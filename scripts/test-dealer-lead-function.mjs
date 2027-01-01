@@ -67,7 +67,7 @@ const contactDealerPayload = basePayload('contact', {
 const contactHomeownerPayload = basePayload('contact', {
   name: 'Homeowner Person',
   email: 'someone@example.com',
-  subject: 'Homeowner / Designer — Find a Local Dealer',
+  subject: 'Homeowner / Designer: Find a Local Dealer',
   city: 'Denver',
   state: 'CO',
   message: 'Looking for a Shiloh dealer near me.',

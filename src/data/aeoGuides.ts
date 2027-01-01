@@ -16,13 +16,13 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'shiloh-inset-cabinetry',
     title: 'Shiloh Inset Cabinetry: A Dealer\u2019s Guide',
     href: '/guides/shiloh-inset-cabinetry/',
-    description: 'Three inset frame styles, modern inset at no charge, 3/32" reveals, runs built as one to 72" — how to spec, price and sell Shiloh inset.',
+    description: 'Three inset frame styles, modern inset at no charge, 3/32" reveals, runs built as one to 72". How to spec, price and sell Shiloh inset.',
   },
   {
     slug: 'eclipse-frameless-cabinetry',
     title: 'Eclipse Frameless Cabinetry: A Dealer\u2019s Guide',
     href: '/guides/eclipse-frameless-cabinetry/',
-    description: 'American-made frameless: matching wall cabinet bottoms, no-charge grain matching, Gola channel — how to evaluate, spec and sell Eclipse.',
+    description: 'American-made frameless: matching wall cabinet bottoms, no-charge grain matching, Gola channel. How to evaluate, spec and sell Eclipse.',
   },
   {
     slug: 'how-to-become-a-kitchen-cabinet-dealer',
@@ -38,7 +38,7 @@ export const aeoGuides: AeoGuide[] = [
   },
   {
     slug: 'pronorm-american-depths',
-    title: 'Pronorm American Depths — Dealer Spec',
+    title: 'Pronorm American Depths: Dealer Spec',
     href: '/guides/pronorm-american-depths/',
     description: 'How Pronorm’s 625mm cabinet depth fits American countertops and appliances.',
   },
@@ -58,6 +58,6 @@ export const aeoGuides: AeoGuide[] = [
     slug: 'face-frame-vs-frameless',
     title: 'Face-Frame vs Frameless on a Dealer Floor',
     href: '/guides/face-frame-vs-frameless/',
-    description: 'Shiloh face-frame and Eclipse frameless from the same WW Wood factory — how to merchandize both.',
+    description: 'Shiloh face-frame and Eclipse frameless from the same WW Wood factory. How to merchandize both.',
   },
 ];

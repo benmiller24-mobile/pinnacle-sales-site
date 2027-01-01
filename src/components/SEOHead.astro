@@ -4,7 +4,7 @@ export interface Props {
   description: string;
   canonical?: string;
   ogImage?: string;
-  heroImage?: string;  // LCP candidate — emits <link rel="preload"> in head
+  heroImage?: string;  // LCP candidate - emits <link rel="preload"> in head
   schema?: object | object[];
   noindex?: boolean;  // utility pages (thank-you, etc.) that shouldn't rank
   article?: {
@@ -60,7 +60,7 @@ const orgSchema = {
 const allSchemas = [orgSchema, ...(Array.isArray(schema) ? schema : schema ? [schema] : [])];
 ---
 
-<!-- Google tag (gtag.js) — GA4 property pinnaclesales.biz.
+<!-- Google tag (gtag.js) - GA4 property pinnaclesales.biz.
      Deferred until first user interaction (or 5s timeout) so it doesn't
      block the main thread on initial page load. dataLayer + config still
      run immediately so any pre-load tracking calls queue correctly. -->
@@ -90,7 +90,7 @@ const allSchemas = [orgSchema, ...(Array.isArray(schema) ? schema : schema ? [sc
   })();
 </script>
 
-<!-- HubSpot tracking code — Pinnacle Sales portal 244107450 (na2 data centre).
+<!-- HubSpot tracking code - Pinnacle Sales portal 244107450 (na2 data centre).
      Shows in HubSpot which known contacts visit which pages and ties visits
      to email clicks. Deferred exactly like GA4 above (first interaction or
      5s) so it never blocks first paint. The loader id "hs-script-loader" is
