@@ -9,6 +9,9 @@
 //      morning (BCC'd to the HubSpot logging address so it lands on the timeline);
 //   3. emails the team an alert with the HubSpot record links.
 //
+// Example-kitchen price requests (price-request-homeowner, price-request-dealer) are handled
+// separately: one internal email each, routed by form. See priceRequests.mjs.
+//
 // Every step is independent: a HubSpot outage never blocks the auto-reply and vice versa.
 // Netlify's own form notifications (Site settings → Forms → Notifications) keep working.
 //
@@ -24,6 +27,8 @@
 //   SMTP_USER / SMTP_PASS       Google Workspace mailbox + app password (enables both emails)
 //   SMTP_HOST / SMTP_PORT / MAIL_FROM / MAIL_FROM_NAME / MAIL_REPLY_TO   optional mail overrides
 //   LEAD_ALERT_TO               optional comma list for the internal alert, e.g. ben@…,gillian@…
+//   PRICE_REQUEST_HOMEOWNER_TO  optional comma list, default ben@ and gillian@ (homeowner price requests)
+//   PRICE_REQUEST_DEALER_TO     optional comma list, default ben@ only (dealer price requests)
 //   AUTO_REPLY_DISABLED=1       optional, keeps the CRM sync but skips the prospect email
 //   DRY_RUN=1                   optional, logs what would happen without calling HubSpot or SMTP
 
@@ -33,6 +38,7 @@ import { nextTouch, prospectEmail, internalAlert } from './copy.mjs';
 import { createMailer, sendMail } from './mail.mjs';
 import { createDryRunFetch } from './dryrun.mjs';
 import { HUBSPOT_DEFAULTS } from './mapping.mjs';
+import { normalizePriceRequest, isPriceRequestForm, priceRequestRecipients, priceRequestAlert } from './priceRequests.mjs';
 
 const log = (...args) => console.log('[dealer-lead]', ...args);
 const warn = (...args) => console.warn('[dealer-lead]', ...args);
@@ -59,6 +65,11 @@ function respond(statusCode, body) {
  * @param {object} [opts.mailer]
  */
 export async function processSubmission(payload, { env = process.env, now = new Date(), fetchImpl, mailer } = {}) {
+  // Example-kitchen price requests have their own routing and never touch HubSpot.
+  if (isPriceRequestForm(payload?.form_name)) {
+    return processPriceRequest(payload, { env, mailer });
+  }
+
   const lead = normalizeLead(payload);
   if (!lead) {
     return { skipped: true, reason: `form "${payload?.form_name || 'unknown'}" is not a dealer lead (or has no valid email)` };
@@ -133,6 +144,48 @@ export async function processSubmission(payload, { env = process.env, now = new 
     }
   }
 
+  return outcome;
+}
+
+/**
+ * Example-kitchen price request: one internal email, routed by form.
+ * Homeowner requests go to Ben and Gillian; dealer requests go to Ben only.
+ * No auto-reply to the visitor and no CRM write.
+ */
+export async function processPriceRequest(payload, { env = process.env, mailer } = {}) {
+  const req = normalizePriceRequest(payload);
+  if (!req) {
+    return { skipped: true, reason: `form "${payload?.form_name || 'unknown'}" has no valid email` };
+  }
+
+  const to = priceRequestRecipients(req.form, env);
+  const outcome = { skipped: false, form: req.form, audience: req.audience, kitchen: req.kitchen, email: req.email, alertEmail: null, errors: [] };
+  log(`price request received: ${req.label} for "${req.kitchen}" from ${req.email} (${req.city || '?'}, ${req.state || '?'})`);
+
+  const mail = mailer === undefined ? createMailer(env) : mailer;
+  if (!mail) {
+    outcome.errors.push('mail: SMTP_USER/SMTP_PASS not set — price request alert skipped');
+    warn('SMTP not configured; price request was NOT emailed (it is still in Netlify Forms)');
+    return outcome;
+  }
+
+  try {
+    const msg = priceRequestAlert(req);
+    const info = await sendMail(mail, {
+      to,
+      // Replying to the alert answers the person who asked.
+      replyTo: req.name ? { name: req.name, address: req.email } : req.email,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+      tag: req.form,
+    });
+    outcome.alertEmail = { to, subject: msg.subject, messageId: info?.messageId || null, dryRun: !!mail.dryRun };
+    log(`price request alert ${mail.dryRun ? '(dry run) ' : ''}sent to ${to.join(', ')}`);
+  } catch (err) {
+    outcome.errors.push(`price request alert: ${err.message}`);
+    warn(`price request alert failed: ${err.message}`);
+  }
   return outcome;
 }
 

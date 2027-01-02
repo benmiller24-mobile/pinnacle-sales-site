@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { blogPosts } from '../data/blogPosts';
 import { aeoGuides } from '../data/aeoGuides';
+import { exampleKitchens } from '../data/exampleKitchens';
 
 const states = ['Arizona','California','Colorado','Idaho','Montana','Nevada','New Mexico','Oregon','Utah','Washington'];
 const statesSlugs = ['arizona','california','colorado','idaho','montana','nevada','new-mexico','oregon','utah','washington'];
@@ -42,6 +43,14 @@ const statesSlugs = ['arizona','california','colorado','idaho','montana','nevada
 <li><a href="/guides/">All dealer guides</a></li>
 {aeoGuides.map((g) => (
 <li><a href={g.href}>{g.title}</a></li>
+))}
+</ul>
+
+<h2>Example Kitchens</h2>
+<ul>
+<li><a href="/example-kitchens/">All example kitchens</a></li>
+{exampleKitchens.map((k) => (
+<li><a href={`/example-kitchens/${k.slug}/`}>{k.name}</a></li>
 ))}
 </ul>
 

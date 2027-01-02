@@ -16,6 +16,29 @@ Forms that count as dealer leads: `dealer-application`, `territory-check`, and t
 form when the topic is **Dealer Partnership Inquiry**. Everything else (homeowner lookups,
 stone inquiries, playbook submissions, dealer-hub requests) is ignored by this function.
 
+## Example-kitchen price requests
+
+The Example Kitchens pages (`/example-kitchens/<slug>/`) post to two more forms. They are not
+dealer leads, so none of the three steps above run for them: no HubSpot record and no reply to
+the visitor. Each one sends a single internal email, and the two forms go to different people
+on purpose:
+
+| Form | Goes to | What happens next |
+|---|---|---|
+| `price-request-homeowner` | Ben and Gillian | Gillian picks one local dealer and emails the homeowner's details to that dealer. The dealer gives the price. |
+| `price-request-dealer` | Ben only | Ben decides whether that dealer gets wholesale pricing, then replies. |
+
+Replying to the alert answers the person who asked (the alert's reply-to is their address).
+Recipients default to the addresses above and can be changed with `PRICE_REQUEST_HOMEOWNER_TO`
+and `PRICE_REQUEST_DEALER_TO` (comma-separated). `LEAD_ALERT_TO` is never used for these, so a
+wider dealer-lead list cannot receive a dealer's price request. Needs `SMTP_USER` + `SMTP_PASS`;
+without them the request is still stored in Netlify Forms but nobody is emailed. Code and copy:
+`priceRequests.mjs`.
+
+If Netlify's own form notifications are also turned on for all forms, they will send dealer
+price requests to whoever that notification lists. Keep any such notification scoped to
+specific forms.
+
 Each step degrades independently: if HubSpot is down the prospect still gets the reply and the
 team alert says the sync was skipped; if SMTP isn't configured the CRM sync still runs.
 Netlify's own form email notifications (Site configuration → Forms → Form notifications) are
@@ -103,8 +126,9 @@ npm run test:leads
 
 Runs `scripts/test-dealer-lead-function.mjs` offline: normalization, region/owner mapping,
 the Pacific-time promise logic (incl. Friday → Monday and the DST boundary), the full HubSpot
-request sequence in dry-run mode, reuse of an open deal, contact-form routing, and graceful
-degradation when HubSpot or SMTP is unavailable. Drop `--quiet` to print the three sample emails.
+request sequence in dry-run mode, reuse of an open deal, contact-form routing, example-kitchen
+price-request routing (homeowner to Ben and Gillian, dealer to Ben only), and graceful
+degradation when HubSpot or SMTP is unavailable. Drop `--quiet` to print the sample emails.
 
 To exercise the real integrations without the website, create a `.env` (see `.env.example`) and run
 `node --env-file=.env -e "import('./netlify/functions/submission-created/submission-created.mjs').then(m => m.handler({ body: JSON.stringify({ payload: { form_name: 'territory-check', created_at: new Date().toISOString(), data: { name: 'Test Dealer', email: 'you@example.com', company: 'Test Showroom', city: 'Tucson', state: 'AZ', brand: 'Shiloh Cabinetry', 'source-page': '/become-a-dealer/' } } }) }).then(r => console.log(r.body)))"`

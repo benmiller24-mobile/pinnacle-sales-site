@@ -9,6 +9,7 @@ import { nextTouch, zonedTimeToUtc, zonedParts, prospectEmail } from '../netlify
 import { regionFor, dealerTypeFor, primaryBrandFocusFor, ownerForState } from '../netlify/functions/submission-created/mapping.mjs';
 import { createDryRunFetch } from '../netlify/functions/submission-created/dryrun.mjs';
 import { createMailer } from '../netlify/functions/submission-created/mail.mjs';
+import { normalizePriceRequest, priceRequestRecipients, priceRequestAlert } from '../netlify/functions/submission-created/priceRequests.mjs';
 
 const quiet = process.argv.includes('--quiet');
 const print = (...a) => { if (!quiet) console.log(...a); };
@@ -253,6 +254,100 @@ assert.equal(zonedTimeToUtc({ year: 2026, month: 12, day: 4, hour: 9 }).toISOStr
   assert.ok(out.errors.some((e) => /^hubspot:/.test(e)));
   assert.ok(out.prospectEmail, 'prospect still gets the reply');
   assert.ok(out.alertEmail, 'team still gets the alert (with the HubSpot skip noted)');
+}
+
+// ---- Example-kitchen price requests: routed by form, never to HubSpot -------
+{
+  const homeownerRequest = basePayload('price-request-homeowner', {
+    subject: 'Homeowner price request: Walnut Slab Kitchen',
+    kitchen: 'Walnut Slab Kitchen',
+    'cabinet-line': 'Eclipse',
+    name: 'Jordan Ellis',
+    email: 'Jordan.Ellis@example.com',
+    city: 'Boulder',
+    state: 'CO',
+    zip: '80302',
+    phone: '303-555-0117',
+    notes: 'Our room is 2 feet narrower. Hoping to order in spring.',
+  });
+  const dealerRequest = basePayload('price-request-dealer', {
+    subject: 'Dealer price request: U-Shape Shaker Kitchen',
+    kitchen: 'U-Shape Shaker Kitchen',
+    'cabinet-line': 'Both, so I can compare',
+    name: 'Sam Ortega',
+    company: 'Ortega Kitchen Studio',
+    email: 'sam@ortegakitchenstudio.com',
+    phone: '801-555-0164',
+    city: 'Salt Lake City',
+    state: 'UT',
+    website: 'ortegakitchenstudio.com',
+    'current-dealer': 'No, but interested',
+    'current-lines': 'Waypoint',
+    notes: 'Comparing against our current semi-custom line.',
+  });
+
+  // Recipients: the whole point of two forms.
+  assert.deepEqual(priceRequestRecipients('price-request-homeowner', {}), ['ben@pinnaclesales.biz', 'gillian@pinnaclesales.biz']);
+  assert.deepEqual(priceRequestRecipients('price-request-dealer', {}), ['ben@pinnaclesales.biz'], 'dealer requests go to Ben only');
+  assert.deepEqual(priceRequestRecipients('price-request-dealer', ENV), ['ben@pinnaclesales.biz'], 'LEAD_ALERT_TO never widens the dealer route');
+  assert.deepEqual(priceRequestRecipients('price-request-dealer', { PRICE_REQUEST_DEALER_TO: 'ben@pinnaclesales.biz, scott@pinnaclesales.biz' }), ['ben@pinnaclesales.biz', 'scott@pinnaclesales.biz']);
+  assert.deepEqual(priceRequestRecipients('price-request-dealer', { PRICE_REQUEST_DEALER_TO: ' , not-an-email' }), ['ben@pinnaclesales.biz'], 'a broken override falls back to the default');
+  assert.deepEqual(priceRequestRecipients('contact', {}), []);
+
+  const h = normalizePriceRequest(homeownerRequest);
+  assert.equal(h.audience, 'homeowner');
+  assert.equal(h.email, 'jordan.ellis@example.com');
+  assert.equal(h.kitchen, 'Walnut Slab Kitchen');
+  assert.equal(h.zip, '80302');
+  assert.equal(normalizePriceRequest(basePayload('price-request-homeowner', { name: 'No Email', email: 'nope' })), null);
+  assert.equal(normalizePriceRequest(applicationPayload), null, 'a dealer application is not a price request');
+  assert.equal(normalizeLead(homeownerRequest), null, 'a price request is not a dealer lead');
+  assert.equal(normalizeLead(dealerRequest), null, 'a dealer price request is not a dealer application');
+
+  // Homeowner: one email to Ben and Gillian, reply-to the homeowner, no HubSpot calls.
+  const dryH = createDryRunFetch();
+  const outH = await processSubmission(homeownerRequest, { env: ENV, fetchImpl: dryH.fetchImpl, mailer: createMailer({ DRY_RUN: '1' }) });
+  assert.equal(outH.skipped, false);
+  assert.equal(outH.audience, 'homeowner');
+  assert.deepEqual(outH.alertEmail.to, ['ben@pinnaclesales.biz', 'gillian@pinnaclesales.biz']);
+  assert.match(outH.alertEmail.subject, /^Homeowner price request: Walnut Slab Kitchen — Jordan Ellis \(Boulder, CO\)$/);
+  assert.equal(dryH.calls.length, 0, 'price requests never call HubSpot');
+  assert.equal(outH.prospectEmail, undefined, 'no auto-reply to the homeowner');
+  assert.deepEqual(outH.errors, []);
+
+  // Dealer: one email to Ben only, even though LEAD_ALERT_TO lists Gillian.
+  const dryD = createDryRunFetch();
+  const sent = [];
+  const spyMailer = { transport: { sendMail: async (m) => { sent.push(m); return { messageId: '<spy@test>' }; } }, from: 'x', replyTo: 'ben@pinnaclesales.biz', dryRun: true };
+  const outD = await processSubmission(dealerRequest, { env: ENV, fetchImpl: dryD.fetchImpl, mailer: spyMailer });
+  assert.deepEqual(outD.alertEmail.to, ['ben@pinnaclesales.biz']);
+  assert.equal(sent.length, 1, 'exactly one email per price request');
+  assert.deepEqual(sent[0].to, ['ben@pinnaclesales.biz']);
+  assert.equal(sent[0].bcc, undefined, 'no BCC on a price request');
+  assert.deepEqual(sent[0].replyTo, { name: 'Sam Ortega', address: 'sam@ortegakitchenstudio.com' });
+  assert.ok(!JSON.stringify(sent[0]).includes('gillian'), 'Gillian is nowhere on a dealer price request');
+  assert.match(sent[0].subject, /^Dealer price request: U-Shape Shaker Kitchen — Ortega Kitchen Studio \(Salt Lake City, UT\)$/);
+  assert.match(sent[0].text, /Price it in: Both, so I can compare/);
+  assert.match(sent[0].text, /Website: https:\/\/ortegakitchenstudio\.com/);
+  assert.equal(dryD.calls.length, 0);
+
+  // Content: no price, no multiplier, and markup in a field cannot reach the HTML.
+  const alertH = priceRequestAlert(h);
+  assert.ok(!/\$|multiplier|list price/i.test(alertH.text));
+  const hostile = priceRequestAlert(normalizePriceRequest(basePayload('price-request-homeowner', { kitchen: 'Walnut Slab Kitchen', name: '<img src=x onerror=1>', email: 'a@b.co', notes: '<script>1</script>' })));
+  assert.ok(!hostile.html.includes('<img') && !hostile.html.includes('<script>'));
+  print('\n===== PRICE REQUEST ALERT — homeowner =====\nTo: ' + outH.alertEmail.to.join(', ') + '\nSubject: ' + alertH.subject + '\n\n' + alertH.text);
+  print('\n===== PRICE REQUEST ALERT — dealer =====\nTo: ' + sent[0].to.join(', ') + '\nSubject: ' + sent[0].subject + '\n\n' + sent[0].text);
+
+  // Degradation: no SMTP -> clean message, no throw. Invalid email -> skipped.
+  const noMail = await processSubmission(dealerRequest, { env: {}, mailer: null });
+  assert.equal(noMail.alertEmail, null);
+  assert.ok(noMail.errors.some((e) => /SMTP_USER/.test(e)));
+  const bad = await processSubmission(basePayload('price-request-dealer', { email: 'nope' }), { env: ENV, mailer: createMailer({ DRY_RUN: '1' }) });
+  assert.equal(bad.skipped, true);
+  const failing = { transport: { sendMail: async () => { throw new Error('smtp down'); } }, from: 'x', replyTo: 'y', dryRun: false };
+  const failed = await processSubmission(dealerRequest, { env: ENV, mailer: failing });
+  assert.ok(failed.errors.some((e) => /price request alert: smtp down/.test(e)));
 }
 
 console.log('\nAll dealer-lead function tests passed.');
